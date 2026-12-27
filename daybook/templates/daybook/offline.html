@@ -1,0 +1,19 @@
+{% extends 'daybook/base_public.html' %}
+{% load static %}
+
+{% block title %}Нет подключения — Notiific{% endblock %}
+{% block body_class %}error-body{% endblock %}
+{% block page_id %}offline{% endblock %}
+
+{% block content %}
+<main class="error-screen">
+  <div class="error-card">
+    <span class="logo-mark logo-mark--lg" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M11 21.5l6 6 12-13.5" fill="none" stroke="#FFFDF8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="8.5" r="2.8" fill="#FFFDF8"/></svg></span>
+    <span class="error-ico"><svg class="icon"><use href="#i-wifi-off"></use></svg></span>
+    <p class="eyebrow">Офлайн-режим</p>
+    <h1>Нет подключения к интернету</h1>
+    <p>Не переживайте: сохранённые планы останутся с вами. Проверьте соединение и попробуйте снова — изменения, сделанные без сети, пока не сохраняются.</p>
+    <button type="button" class="btn btn--primary btn--lg" onclick="window.location.reload()">Попробовать снова</button>
+  </div>
+</main>
+{% endblock %}

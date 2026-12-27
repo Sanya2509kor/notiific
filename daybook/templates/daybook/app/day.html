@@ -1,0 +1,105 @@
+{% extends 'daybook/app/base_app.html' %}
+{% load static %}
+
+{% block app_content %}
+<div class="day-page" id="day-page">
+  <header class="day-head">
+    <div class="day-head-top">
+      <div class="day-head-titles">
+        <p class="eyebrow" id="day-eyebrow">{% if is_today %}Сегодня · {% endif %}{{ weekday_name }}</p>
+        <h1 class="day-title">
+          <span id="day-num">{{ date_number }}</span>
+          <span id="day-month">{{ date_month }}</span>
+          <span class="day-year" id="day-year">{{ date_year }}</span>
+        </h1>
+      </div>
+      <div class="day-nav">
+        <a class="icon-btn icon-btn--bordered" id="day-prev" href="/day/{{ prev_iso }}/" aria-label="Предыдущий день" title="Предыдущий день">
+          <svg class="icon"><use href="#i-chevron-left"></use></svg>
+        </a>
+        <button class="btn btn--soft day-today-btn" id="day-today-btn" type="button">Сегодня</button>
+        <a class="icon-btn icon-btn--bordered" id="day-next" href="/day/{{ next_iso }}/" aria-label="Следующий день" title="Следующий день">
+          <svg class="icon"><use href="#i-chevron-right"></use></svg>
+        </a>
+        <label class="date-jump" title="Перейти к дате">
+          <svg class="icon"><use href="#i-calendar"></use></svg>
+          <input type="date" id="day-jump" value="{{ selected_date }}" aria-label="Перейти к выбранной дате">
+        </label>
+      </div>
+    </div>
+    <div class="week-strip" id="week-strip" aria-label="Дни недели"></div>
+  </header>
+
+  <div class="day-layout">
+    <div class="day-main">
+      <form class="quick-add" id="quick-add" autocomplete="off">
+        <span class="quick-add-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"></use></svg></span>
+        <input class="quick-add-input" id="quick-add-input" type="text" maxlength="200" placeholder="Что нужно сделать?" aria-label="Название нового плана">
+        <label class="quick-add-time-wrap" title="Время — необязательно">
+          <svg class="icon"><use href="#i-clock"></use></svg>
+          <input class="quick-add-time" id="quick-add-time" type="time" aria-label="Время (необязательно)">
+        </label>
+        <button class="btn btn--primary quick-add-submit" type="submit">Добавить</button>
+        <button class="btn btn--ghost quick-add-more" id="quick-add-more" type="button" title="Подробные настройки">Ещё</button>
+      </form>
+
+      <div class="tasks-area" id="tasks-area" aria-live="polite">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card skeleton-card--short"></div>
+      </div>
+    </div>
+
+    <aside class="day-rail">
+      <section class="rail-card summary-card" id="summary-card">
+        <div class="summary-top">
+          <div class="progress-ring" id="progress-ring" aria-hidden="true">
+            <svg viewBox="0 0 72 72">
+              <circle class="ring-track" cx="36" cy="36" r="30"></circle>
+              <circle class="ring-value" cx="36" cy="36" r="30" id="ring-value"></circle>
+            </svg>
+            <span class="progress-ring-label" id="progress-percent">0%</span>
+          </div>
+          <div class="summary-copy">
+            <p class="rail-label">Прогресс дня</p>
+            <h3 id="summary-title">Пока пусто</h3>
+            <p class="rail-muted" id="summary-sub">Запишите первый план на этот день.</p>
+          </div>
+        </div>
+        <div class="summary-stats">
+          <div><strong id="stat-planned">0</strong><span><i class="dot dot--line"></i>В плане</span></div>
+          <div><strong id="stat-progress">0</strong><span><i class="dot dot--teal"></i>В работе</span></div>
+          <div><strong id="stat-done">0</strong><span><i class="dot dot--accent"></i>Готово</span></div>
+        </div>
+      </section>
+
+      <section class="rail-card next-reminder-card" id="next-reminder-card" hidden>
+        <p class="rail-label"><svg class="icon"><use href="#i-bell"></use></svg> Следующее напоминание</p>
+        <h3 id="next-reminder-title"></h3>
+        <p class="rail-muted" id="next-reminder-when"></p>
+      </section>
+
+      <section class="rail-card notify-card" data-push-box>
+        <div class="notify-card-top">
+          <span class="notify-card-icon"><svg class="icon"><use href="#i-bell"></use></svg></span>
+          <div>
+            <h3 data-push-title>Уведомления</h3>
+            <p class="rail-muted" data-push-sub>Проверяем доступность…</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn--primary btn--block" data-push-enable hidden>Включить уведомления</button>
+        <button type="button" class="btn btn--soft btn--block" data-push-test hidden>Отправить тестовое</button>
+        <p class="notify-hint" data-push-hint hidden></p>
+      </section>
+
+      <section class="rail-card tip-card">
+        <p class="rail-label"><svg class="icon"><use href="#i-sparkles"></use></svg> Полезно знать</p>
+        <p class="rail-muted">Нажмите <strong>«Начинаю»</strong>, когда приступите к делу — повторы остановятся. Если не нажать, мы напомним ещё раз.</p>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'daybook/js/day.js' %}" defer></script>
+{% endblock %}

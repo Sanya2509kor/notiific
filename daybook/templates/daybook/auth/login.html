@@ -1,0 +1,89 @@
+{% extends 'daybook/base_public.html' %}
+
+{% block title %}Вход — Notiific{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block page_id %}login{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+  <aside class="auth-aside">
+    <a class="brand brand--on-dark" href="{% url 'landing' %}">
+      <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M11 21.5l6 6 12-13.5" fill="none" stroke="#FFFDF8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="8.5" r="2.8" fill="#FFFDF8"/></svg></span>
+      <span class="brand-name">Notiific</span>
+    </a>
+    <div class="auth-aside-copy">
+      <h2>С возвращением!<br>Сегодня отличный день, чтобы всё успеть.</h2>
+      <ul class="auth-points">
+        <li><span class="point-check point-check--light"><svg class="icon"><use href="#i-check"></use></svg></span> Напомним заранее и в срок</li>
+        <li><span class="point-check point-check--light"><svg class="icon"><use href="#i-check"></use></svg></span> Повторим, если задача не начата</li>
+        <li><span class="point-check point-check--light"><svg class="icon"><use href="#i-check"></use></svg></span> Ваши планы — на всех устройствах</li>
+      </ul>
+    </div>
+    <div class="auth-aside-card" aria-hidden="true">
+      <div class="mock-notif-head">
+        <span class="mock-app-icon"><svg class="icon"><use href="#i-bell"></use></svg></span>
+        <span>Notiific · сейчас</span>
+        <span class="mock-notif-dot"></span>
+      </div>
+      <strong>Через 15 минут: Созвон с командой</strong>
+      <p>Начало в 14:30.</p>
+      <div class="mock-notif-actions">
+        <span class="mock-btn mock-btn--accent"><svg class="icon"><use href="#i-play"></use></svg> Начинаю</span>
+        <span class="mock-btn"><svg class="icon"><use href="#i-check"></use></svg> Готово</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-top">
+      <a href="{% url 'landing' %}" class="auth-back"><svg class="icon"><use href="#i-chevron-left"></use></svg> На главную</a>
+      <button type="button" class="icon-btn icon-btn--bordered" data-theme-toggle title="Сменить тему" aria-label="Сменить тему">
+        <svg class="icon icon-sun"><use href="#i-sun"></use></svg>
+        <svg class="icon icon-moon"><use href="#i-moon"></use></svg>
+      </button>
+    </div>
+
+    <div class="auth-card">
+      <p class="eyebrow">Вход в ежедневник</p>
+      <h1>С возвращением</h1>
+      <p class="auth-lead">Войдите, чтобы увидеть свои планы и напоминания.</p>
+
+      {% if form.non_field_errors %}
+        <div class="form-alert" role="alert">
+          <svg class="icon"><use href="#i-alert"></use></svg>
+          <span>{{ form.non_field_errors.0 }}</span>
+        </div>
+      {% endif %}
+
+      <form method="post" class="auth-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <div class="field">
+          <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+          {{ form.username }}
+          {% if form.username.errors %}<p class="field-error">{{ form.username.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+          </div>
+          <div class="password-wrap">
+            {{ form.password }}
+            <button type="button" class="pw-toggle" data-pw-toggle aria-label="Показать пароль" title="Показать пароль">
+              <svg class="icon icon-eye"><use href="#i-eye"></use></svg>
+              <svg class="icon icon-eye-off"><use href="#i-eye-off"></use></svg>
+            </button>
+          </div>
+          {% if form.password.errors %}<p class="field-error">{{ form.password.errors.0 }}</p>{% endif %}
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--lg btn--block">Войти в аккаунт</button>
+      </form>
+
+      <p class="auth-switch">Ещё нет аккаунта? <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Создать бесплатно</a></p>
+    </div>
+  </main>
+</div>
+{% endblock %}

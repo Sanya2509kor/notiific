@@ -1,0 +1,329 @@
+{% extends 'daybook/base_public.html' %}
+{% load static %}
+
+{% block title %}Notiific — ежедневник, который напомнит заранее и вовремя{% endblock %}
+{% block body_class %}landing-body{% endblock %}
+{% block page_id %}landing{% endblock %}
+
+{% block content %}
+<header class="land-nav" id="top">
+  <div class="land-container land-nav-inner">
+    <a class="brand" href="#top" aria-label="Notiific">
+      <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M11 21.5l6 6 12-13.5" fill="none" stroke="#FFFDF8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="8.5" r="2.8" fill="#FFFDF8"/></svg></span>
+      <span class="brand-name">Notiific</span>
+    </a>
+    <nav class="land-nav-links" aria-label="Разделы страницы">
+      <a href="#features">Возможности</a>
+      <a href="#how">Как это работает</a>
+      <a href="#notifications">Уведомления</a>
+    </nav>
+    <div class="land-nav-actions">
+      <button type="button" class="icon-btn icon-btn--bordered" data-theme-toggle title="Сменить тему" aria-label="Сменить тему">
+        <svg class="icon icon-sun"><use href="#i-sun"></use></svg>
+        <svg class="icon icon-moon"><use href="#i-moon"></use></svg>
+      </button>
+      <a href="{% url 'login' %}" class="btn btn--ghost land-login-link">Войти</a>
+      <a href="{% url 'register' %}" class="btn btn--primary">Начать бесплатно</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="land-container hero-grid">
+      <div class="hero-copy">
+        <p class="hero-eyebrow"><span class="pulse-dot"></span> Ежедневник, который не даёт забыть</p>
+        <h1>Планируйте день.<br><span class="hl">Напомним</span> вовремя.</h1>
+        <p class="hero-lead">Записывайте планы на любой день. Notiific предупредит заранее, напомнит в срок и повторит, если вы ещё не начали, — пока не нажмёте «Начинаю».</p>
+        <div class="hero-cta">
+          <a href="{% url 'register' %}" class="btn btn--primary btn--lg">Начать бесплатно <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+          <a href="{% url 'login' %}" class="btn btn--soft btn--lg">У меня есть аккаунт</a>
+        </div>
+        <ul class="hero-points">
+          <li><span class="point-check"><svg class="icon"><use href="#i-check"></use></svg></span> Бесплатно</li>
+          <li><span class="point-check"><svg class="icon"><use href="#i-check"></use></svg></span> Push-уведомления</li>
+          <li><span class="point-check"><svg class="icon"><use href="#i-check"></use></svg></span> Работает офлайн</li>
+        </ul>
+      </div>
+
+      <div class="hero-stage" aria-hidden="true">
+        <div class="hero-blob"></div>
+        <div class="hero-dots"></div>
+
+        <div class="mock-planner">
+          <div class="mock-planner-head">
+            <div>
+              <span class="mock-date">Сегодня · мой день</span>
+              <strong>Мои планы</strong>
+            </div>
+            <span class="mock-ring">3 / 5</span>
+          </div>
+          <div class="mock-progress"><span style="width: 60%"></span></div>
+          <ul class="mock-tasks">
+            <li class="is-done">
+              <span class="mock-check"><svg class="icon"><use href="#i-check"></use></svg></span>
+              <div><strong>Утренняя зарядка</strong><span>09:00 · 15 минут</span></div>
+            </li>
+            <li class="is-active">
+              <span class="mock-check"></span>
+              <div><strong>Созвон с командой</strong><span>14:30 · в работе</span></div>
+              <span class="mock-tag">В работе</span>
+            </li>
+            <li>
+              <span class="mock-check"></span>
+              <div><strong>Забрать посылку</strong><span>17:00 · напомним за 30 мин</span></div>
+            </li>
+            <li>
+              <span class="mock-check"></span>
+              <div><strong>Выпить 8 стаканов воды</strong><span>В течение дня</span></div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="mock-notif">
+          <div class="mock-notif-head">
+            <span class="mock-app-icon"><svg class="icon"><use href="#i-bell"></use></svg></span>
+            <span>Notiific · сейчас</span>
+            <span class="mock-notif-dot"></span>
+          </div>
+          <strong>Через 15 минут: Созвон с командой</strong>
+          <p>Начало в 14:30. Обсудить сроки и бюджет.</p>
+          <div class="mock-notif-actions">
+            <span class="mock-btn mock-btn--accent"><svg class="icon"><use href="#i-play"></use></svg> Начинаю</span>
+            <span class="mock-btn"><svg class="icon"><use href="#i-check"></use></svg> Готово</span>
+          </div>
+        </div>
+
+        <div class="mock-repeat">
+          <span class="mock-repeat-icon"><svg class="icon"><use href="#i-repeat"></use></svg></span>
+          <span>Не нажали «Начинаю»?<br><strong>Повторим через 10 минут</strong></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ribbon" aria-hidden="true">
+    <div class="ribbon-track">
+      <span>Напомним заранее</span><i>✦</i><span>Напомним вовремя</span><i>✦</i><span>Повторим, если не начали</span><i>✦</i><span>Планы на любой день</span><i>✦</i><span>Работает офлайн</span><i>✦</i>
+      <span>Напомним заранее</span><i>✦</i><span>Напомним вовремя</span><i>✦</i><span>Повторим, если не начали</span><i>✦</i><span>Планы на любой день</span><i>✦</i><span>Работает офлайн</span><i>✦</i>
+    </div>
+  </div>
+
+  <section class="section" id="features">
+    <div class="land-container">
+      <div class="section-head">
+        <p class="eyebrow">Возможности</p>
+        <h2>Всё, чтобы ничего не забыть</h2>
+        <p>Мы продумали каждый шаг: от записи плана до момента, когда вы нажимаете «Готово».</p>
+      </div>
+
+      <div class="bento">
+        <article class="bento-card bento-card--wide bento-card--accent">
+          <div class="bento-copy">
+            <span class="bento-icon"><svg class="icon"><use href="#i-bell"></use></svg></span>
+            <h3>Напомним заранее</h3>
+            <p>Выберите, за сколько минут предупредить — от 5 минут до целого дня. Уведомление придёт вовремя и напомнит, что вас ждёт.</p>
+          </div>
+          <div class="bento-visual">
+            <div class="mini-notif">
+              <div class="mini-notif-head"><span class="mini-ico"><svg class="icon"><use href="#i-bell"></use></svg></span> Notiific · сейчас</div>
+              <strong>Через 15 минут: Созвон с командой</strong>
+              <span>Начало в 14:30</span>
+            </div>
+            <div class="mini-chips">
+              <span>За 5 минут</span><span class="is-on">За 15 минут</span><span>За час</span><span>За день</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-copy">
+            <span class="bento-icon"><svg class="icon"><use href="#i-repeat"></use></svg></span>
+            <h3>Повторим, если не начали</h3>
+            <p>В срок придёт уведомление с кнопкой «Начинаю». Нажали — повторы остановятся. Не нажали — напомним снова через 10 минут.</p>
+          </div>
+          <div class="bento-visual">
+            <div class="repeat-loop">
+              <div class="loop-row"><span class="loop-time">14:30</span><span class="loop-bar"><i></i></span><span class="loop-label">Пора выполнять</span></div>
+              <div class="loop-row"><span class="loop-time">14:40</span><span class="loop-bar"><i></i></span><span class="loop-label">Ещё не начали?</span></div>
+              <div class="loop-row is-stop"><span class="loop-time">14:41</span><span class="loop-pill"><svg class="icon"><use href="#i-play"></use></svg> Начинаю</span><span class="loop-label">Тишина</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="bento-card">
+          <div class="bento-copy">
+            <span class="bento-icon"><svg class="icon"><use href="#i-calendar"></use></svg></span>
+            <h3>Планы на любой день</h3>
+            <p>Загляните на неделю вперёд или распишите месяц. Все дела — в календаре и в удобных списках.</p>
+          </div>
+          <div class="bento-visual">
+            <div class="mini-cal">
+              <div class="mini-cal-head"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+              <div class="mini-cal-grid">
+                <span></span><span></span><span class="has-dot"></span><span>4</span><span class="has-dot">5</span><span>6</span><span>7</span>
+                <span>8</span><span class="has-dot">9</span><span>10</span><span class="has-dot">11</span><span>12</span><span>13</span><span class="has-dot">14</span>
+                <span class="is-today">15</span><span class="has-dot">16</span><span>17</span><span class="has-dot">18</span><span>19</span><span>20</span><span>21</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="bento-card bento-card--wide bento-card--dark">
+          <div class="bento-copy">
+            <span class="bento-icon"><svg class="icon"><use href="#i-download"></use></svg></span>
+            <h3>Настоящее приложение</h3>
+            <p>Установите Notiific на телефон или компьютер. Оно открывается в отдельном окне с иконки на рабочем столе и продолжает работать без интернета.</p>
+            <div class="bento-tags"><span>PWA</span><span>Офлайн-режим</span><span>Windows · Android · iOS</span></div>
+          </div>
+          <div class="bento-visual bento-visual--app">
+            <div class="app-tile">
+              <span class="app-tile-icon"><svg viewBox="0 0 40 40"><path d="M11 21.5l6 6 12-13.5" fill="none" stroke="#FFFDF8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="8.5" r="2.8" fill="#FFFDF8"/></svg></span>
+              <span>Notiific</span>
+            </div>
+            <div class="app-tile app-tile--ghost">
+              <span class="app-tile-badge"><svg class="icon"><use href="#i-wifi-off"></use></svg> Офлайн</span>
+              <span>Ваши планы под рукой</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--how" id="how">
+    <div class="land-container">
+      <div class="section-head">
+        <p class="eyebrow">Три шага</p>
+        <h2>Как это работает</h2>
+        <p>Никаких сложных настроек. Записали — получили уведомление — сделали.</p>
+      </div>
+      <div class="steps">
+        <article class="step-card">
+          <span class="step-num">01</span>
+          <h3>Запишите план</h3>
+          <p>Название, дата и время. Можно добавить заметку, приоритет и выбрать, когда напомнить.</p>
+          <div class="step-art">
+            <div class="step-input"><span class="step-input-dot"></span><span>Позвонить родителям</span><span class="step-input-time">18:00</span></div>
+            <div class="step-btn"><svg class="icon"><use href="#i-plus"></use></svg></div>
+          </div>
+        </article>
+        <article class="step-card">
+          <span class="step-num">02</span>
+          <h3>Получите уведомление</h3>
+          <p>Сначала — заранее, затем — в назначенный момент. Даже если приложение закрыто.</p>
+          <div class="step-art">
+            <div class="step-push">
+              <span class="mini-ico"><svg class="icon"><use href="#i-bell"></use></svg></span>
+              <div><strong>Пора выполнять: Позвонить родителям</strong><span>Начало в 18:00</span></div>
+            </div>
+          </div>
+        </article>
+        <article class="step-card">
+          <span class="step-num">03</span>
+          <h3>Нажмите «Начинаю»</h3>
+          <p>Одно касание в уведомлении или на сайте — и напоминания останавливаются. Осталось только сделать.</p>
+          <div class="step-art">
+            <div class="step-actions">
+              <span class="step-pill step-pill--accent"><svg class="icon"><use href="#i-play"></use></svg> Начинаю</span>
+              <span class="step-pill"><svg class="icon"><use href="#i-check"></use></svg> Готово</span>
+              <span class="step-pill step-pill--muted"><svg class="icon"><use href="#i-alarm"></use></svg> +10 мин</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="notifications">
+    <div class="land-container">
+      <div class="showcase">
+        <div class="showcase-copy">
+          <p class="eyebrow eyebrow--light">Уведомления, которые помогают</p>
+          <h2>Уведомление, которое ждёт ответа</h2>
+          <p class="showcase-lead">Пока задача не взята в работу, Notiific будет напоминать. Одно нажатие кнопки в уведомлении — и вы уже в деле.</p>
+          <ol class="timeline">
+            <li>
+              <span class="timeline-time">14:15</span>
+              <div><strong>Заранее</strong><p>«Через 15 минут: Созвон с командой» — есть время подготовиться.</p></div>
+            </li>
+            <li>
+              <span class="timeline-time">14:30</span>
+              <div><strong>В срок</strong><p>«Пора выполнять: Созвон с командой» — с кнопками «Начинаю» и «Готово».</p></div>
+            </li>
+            <li>
+              <span class="timeline-time">14:40</span>
+              <div><strong>Если не начали</strong><p>«Вы ещё не начали: Созвон с командой» — и так каждые 10 минут, пока не нажмёте «Начинаю».</p></div>
+            </li>
+          </ol>
+          <p class="showcase-note"><svg class="icon"><use href="#i-moon"></use></svg> Ночью повторы ждут до утра — «тихие часы» можно настроить или отключить.</p>
+        </div>
+
+        <div class="showcase-phone" aria-hidden="true">
+          <div class="phone-frame">
+            <div class="phone-screen">
+              <div class="phone-status"><span>14:40</span><span class="phone-notch"></span><span>100%</span></div>
+              <div class="phone-lock"><span>воскресенье</span><strong>27 декабря</strong></div>
+              <div class="push-stack">
+                <div class="push-item push-item--old">
+                  <div class="push-head"><span class="push-ico"><svg class="icon"><use href="#i-bell"></use></svg></span><span>Notiific · 14:15</span></div>
+                  <strong>Через 15 минут: Созвон с командой</strong>
+                  <p>Начало в 14:30.</p>
+                </div>
+                <div class="push-item push-item--old">
+                  <div class="push-head"><span class="push-ico"><svg class="icon"><use href="#i-bell"></use></svg></span><span>Notiific · 14:30</span></div>
+                  <strong>Пора выполнять: Созвон с командой</strong>
+                  <p>Начало в 14:30. Нажмите «Начинаю», чтобы остановить повторы.</p>
+                </div>
+                <div class="push-item push-item--now">
+                  <div class="push-head"><span class="push-ico"><svg class="icon"><use href="#i-bell"></use></svg></span><span>Notiific · сейчас</span></div>
+                  <strong>Вы ещё не начали: Созвон с командой</strong>
+                  <p>По плану в 14:30. Нажмите «Начинаю», чтобы остановить повторы.</p>
+                  <div class="mock-notif-actions">
+                    <span class="mock-btn mock-btn--accent"><svg class="icon"><use href="#i-play"></use></svg> Начинаю</span>
+                    <span class="mock-btn"><svg class="icon"><use href="#i-check"></use></svg> Готово</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--cta">
+    <div class="land-container">
+      <div class="cta-band">
+        <div class="cta-copy">
+          <p class="eyebrow eyebrow--light">Пора начать</p>
+          <h2>Меньше тревог. Больше сделанного.</h2>
+          <p>Создайте аккаунт за минуту — и уже сегодня Notiific напомнит о первом плане.</p>
+        </div>
+        <div class="cta-actions">
+          <a href="{% url 'register' %}" class="btn btn--light btn--lg">Создать аккаунт <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
+          <span>Бесплатно · Без банковской карты</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="land-footer">
+  <div class="land-container land-footer-inner">
+    <div class="land-footer-brand">
+      <a class="brand" href="#top">
+        <span class="logo-mark logo-mark--sm" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M11 21.5l6 6 12-13.5" fill="none" stroke="#FFFDF8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="8.5" r="2.8" fill="#FFFDF8"/></svg></span>
+        <span class="brand-name">Notiific</span>
+      </a>
+      <p>Ежедневник, который напомнит заранее, вовремя и ещё раз — если вы не начали.</p>
+    </div>
+    <div class="land-footer-links">
+      <a href="{% url 'login' %}">Войти</a>
+      <a href="{% url 'register' %}">Создать аккаунт</a>
+      <a href="#features">Возможности</a>
+    </div>
+    <p class="land-footer-copy">© {{ current_year }} Notiific</p>
+  </div>
+</footer>
+{% endblock %}

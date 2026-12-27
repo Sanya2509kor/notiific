@@ -1,0 +1,45 @@
+{% extends 'daybook/app/base_app.html' %}
+{% load static %}
+
+{% block app_content %}
+<div class="cal-page" id="cal-page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Обзор на месяц</p>
+      <h1 class="page-title">Календарь</h1>
+    </div>
+    <div class="cal-controls">
+      <button type="button" class="icon-btn icon-btn--bordered" id="cal-prev" aria-label="Предыдущий месяц" title="Предыдущий месяц">
+        <svg class="icon"><use href="#i-chevron-left"></use></svg>
+      </button>
+      <h2 class="cal-month" id="cal-month">Декабрь 2026</h2>
+      <button type="button" class="icon-btn icon-btn--bordered" id="cal-next" aria-label="Следующий месяц" title="Следующий месяц">
+        <svg class="icon"><use href="#i-chevron-right"></use></svg>
+      </button>
+      <button type="button" class="btn btn--soft cal-today-btn" id="cal-today">Сегодня</button>
+    </div>
+  </header>
+
+  <div class="calendar-card">
+    <div class="cal-weekdays" aria-hidden="true">
+      <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span class="is-weekend">Сб</span><span class="is-weekend">Вс</span>
+    </div>
+    <div class="cal-grid" id="cal-grid" aria-live="polite"></div>
+    <div class="cal-loading" id="cal-loading" hidden><span class="spinner"></span> Загружаем планы…</div>
+  </div>
+
+  <div class="cal-footer-row">
+    <div class="cal-legend">
+      <span><i class="legend-dot legend-dot--high"></i>Важный план</span>
+      <span><i class="legend-dot legend-dot--normal"></i>Обычный</span>
+      <span><i class="legend-dot legend-dot--teal"></i>В работе</span>
+      <span><i class="legend-dot legend-dot--done"></i>Выполнено</span>
+    </div>
+    <p class="cal-hint">Нажмите на любой день, чтобы открыть его планы или добавить новые.</p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'daybook/js/calendar.js' %}" defer></script>
+{% endblock %}

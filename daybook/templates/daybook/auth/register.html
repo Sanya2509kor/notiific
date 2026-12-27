@@ -1,0 +1,95 @@
+{% extends 'daybook/base_public.html' %}
+
+{% block title %}Создать аккаунт — Notiific{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+{% block page_id %}register{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+  <aside class="auth-aside auth-aside--register">
+    <a class="brand brand--on-dark" href="{% url 'landing' %}">
+      <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M11 21.5l6 6 12-13.5" fill="none" stroke="#FFFDF8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="8.5" r="2.8" fill="#FFFDF8"/></svg></span>
+      <span class="brand-name">Notiific</span>
+    </a>
+    <div class="auth-aside-copy">
+      <h2>Один план —<br>и вы уже спокойны.</h2>
+      <p class="auth-aside-lead">Notiific запомнит всё, что вы запланировали, и напомнит в нужный момент. Вам останется только сделать.</p>
+      <ul class="auth-points">
+        <li><span class="point-check point-check--light"><svg class="icon"><use href="#i-check"></use></svg></span> Напоминание заранее — за 5 минут или за день</li>
+        <li><span class="point-check point-check--light"><svg class="icon"><use href="#i-check"></use></svg></span> Повторы каждые 10 минут, пока не начнёте</li>
+        <li><span class="point-check point-check--light"><svg class="icon"><use href="#i-check"></use></svg></span> Установка как приложения на телефон и ПК</li>
+      </ul>
+    </div>
+    <div class="auth-quote" aria-hidden="true">
+      <div class="auth-quote-stars">★★★★★</div>
+      <p>«Раньше забывал про созвоны. Теперь просто нажимаю “Начинаю” в уведомлении — и ни одного пропуска».</p>
+      <span>— Алексей, продукт-менеджер</span>
+    </div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-top">
+      <a href="{% url 'landing' %}" class="auth-back"><svg class="icon"><use href="#i-chevron-left"></use></svg> На главную</a>
+      <button type="button" class="icon-btn icon-btn--bordered" data-theme-toggle title="Сменить тему" aria-label="Сменить тему">
+        <svg class="icon icon-sun"><use href="#i-sun"></use></svg>
+        <svg class="icon icon-moon"><use href="#i-moon"></use></svg>
+      </button>
+    </div>
+
+    <div class="auth-card auth-card--register">
+      <p class="eyebrow">Начнём</p>
+      <h1>Создайте аккаунт</h1>
+      <p class="auth-lead">Это займёт меньше минуты. Карта не нужна.</p>
+
+      {% if form.non_field_errors %}
+        <div class="form-alert" role="alert">
+          <svg class="icon"><use href="#i-alert"></use></svg>
+          <span>{{ form.non_field_errors.0 }}</span>
+        </div>
+      {% endif %}
+
+      <form method="post" class="auth-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <div class="field">
+          <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+          {{ form.username }}
+          {% if form.username.help_text %}<p class="field-hint">{{ form.username.help_text }}</p>{% endif %}
+          {% if form.username.errors %}<p class="field-error">{{ form.username.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="field">
+          <label for="{{ form.email.id_for_label }}">{{ form.email.label }} <span class="optional">необязательно</span></label>
+          {{ form.email }}
+          {% if form.email.errors %}<p class="field-error">{{ form.email.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+            <div class="password-wrap">
+              {{ form.password1 }}
+              <button type="button" class="pw-toggle" data-pw-toggle aria-label="Показать пароль" title="Показать пароль">
+                <svg class="icon icon-eye"><use href="#i-eye"></use></svg>
+                <svg class="icon icon-eye-off"><use href="#i-eye-off"></use></svg>
+              </button>
+            </div>
+            {% if form.password1.errors %}<p class="field-error">{{ form.password1.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="field">
+            <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+            {{ form.password2 }}
+            {% if form.password2.errors %}<p class="field-error">{{ form.password2.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--lg btn--block">Создать аккаунт</button>
+        <p class="auth-terms">Нажимая кнопку, вы соглашаетесь пользоваться Notiific бережно и с удовольствием.</p>
+      </form>
+
+      <p class="auth-switch">Уже есть аккаунт? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Войти</a></p>
+    </div>
+  </main>
+</div>
+{% endblock %}

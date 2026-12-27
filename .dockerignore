@@ -1,0 +1,32 @@
+# Локальные данные и секреты — в образ не попадают (в контейнере они лежат на volume /app/data)
+db.sqlite3
+db.sqlite3-journal
+db.sqlite3-wal
+db.sqlite3-shm
+.env
+.vapid_keys.json
+
+# Виртуальные окружения и кэши
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Собранная статика (collectstatic выполняется в контейнере при старте)
+staticfiles/
+media/
+
+# Прочее
+.git/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+_shot_*.png
+start.bat

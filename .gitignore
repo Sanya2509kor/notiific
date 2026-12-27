@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+
+# Секреты и локальные настройки
+.env
+.vapid_keys.json
+
+# Тестовое и временное
+.pytest_cache/
+.coverage
+htmlcov/
+_shot_*.png
+*.log
+
+# IDE / ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,86 @@
+<dialog class="modal" id="task-modal" aria-labelledby="task-modal-title">
+  <form class="modal-card" id="task-form" novalidate>
+    <header class="modal-head">
+      <div>
+        <p class="eyebrow" id="task-modal-eyebrow">Новый план</p>
+        <h2 id="task-modal-title">Что нужно сделать?</h2>
+      </div>
+      <button type="button" class="icon-btn icon-btn--bordered" data-modal-close aria-label="Закрыть окно">
+        <svg class="icon"><use href="#i-close"></use></svg>
+      </button>
+    </header>
+
+    <div class="modal-body">
+      <input type="hidden" id="task-id" value="">
+
+      <div class="field">
+        <label for="task-title">Название</label>
+        <input type="text" id="task-title" class="field-input field-input--lg" maxlength="200" placeholder="Например, позвонить родителям" autocomplete="off" required>
+        <p class="field-error" data-error-for="title" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="task-notes">Заметка <span class="optional">необязательно</span></label>
+        <textarea id="task-notes" class="field-input" rows="2" maxlength="2000" placeholder="Детали, ссылки, номер телефона…"></textarea>
+        <p class="field-error" data-error-for="notes" hidden></p>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="task-date">Дата</label>
+          <input type="date" id="task-date" class="field-input" required>
+          <div class="quick-chips" id="task-date-chips">
+            <button type="button" class="chip chip--sm" data-date-preset="0">Сегодня</button>
+            <button type="button" class="chip chip--sm" data-date-preset="1">Завтра</button>
+            <button type="button" class="chip chip--sm" data-date-preset="2">Послезавтра</button>
+          </div>
+          <p class="field-error" data-error-for="date" hidden></p>
+        </div>
+        <div class="field">
+          <label for="task-time">Время <span class="optional">необязательно</span></label>
+          <div class="time-control">
+            <input type="time" id="task-time" class="field-input">
+            <button type="button" class="btn btn--ghost btn--sm" id="task-time-clear">Весь день</button>
+          </div>
+          <p class="field-hint" id="task-time-hint"></p>
+          <p class="field-error" data-error-for="time" hidden></p>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="task-remind">Напомнить заранее</label>
+          <select id="task-remind" class="field-input"></select>
+          <p class="field-error" data-error-for="remind_before" hidden></p>
+        </div>
+        <div class="field">
+          <label for="task-repeat">Повторять, если не начал</label>
+          <select id="task-repeat" class="field-input"></select>
+          <p class="field-error" data-error-for="repeat_interval" hidden></p>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" id="task-priority-label">Приоритет</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="task-priority-label" id="task-priority">
+          <button type="button" role="radio" aria-checked="false" data-value="low">Низкий</button>
+          <button type="button" role="radio" aria-checked="true" data-value="normal" class="is-active">Обычный</button>
+          <button type="button" role="radio" aria-checked="false" data-value="high">Высокий</button>
+        </div>
+        <p class="field-error" data-error-for="priority" hidden></p>
+      </div>
+
+      <p class="form-error" id="task-form-error" hidden></p>
+    </div>
+
+    <footer class="modal-foot">
+      <button type="button" class="btn btn--danger-ghost" id="task-delete" hidden>
+        <svg class="icon"><use href="#i-trash"></use></svg> Удалить
+      </button>
+      <div class="modal-foot-right">
+        <button type="button" class="btn btn--ghost" data-modal-close>Отмена</button>
+        <button type="submit" class="btn btn--primary" id="task-submit">Сохранить</button>
+      </div>
+    </footer>
+  </form>
+</dialog>

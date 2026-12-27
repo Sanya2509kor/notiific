@@ -1,0 +1,41 @@
+{% extends 'daybook/app/base_app.html' %}
+{% load static %}
+
+{% block app_content %}
+<div class="plans-page" id="plans-page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Все дела в одном месте</p>
+      <h1 class="page-title">Все планы</h1>
+    </div>
+    <button type="button" class="btn btn--primary" data-new-task>
+      <svg class="icon"><use href="#i-plus"></use></svg> Новый план
+    </button>
+  </header>
+
+  <div class="plans-toolbar">
+    <div class="search-box">
+      <svg class="icon"><use href="#i-search"></use></svg>
+      <input type="search" id="plans-search" placeholder="Поиск по названию или заметке…" aria-label="Поиск по планам" autocomplete="off">
+      <button type="button" class="search-clear" id="plans-search-clear" hidden aria-label="Очистить поиск">
+        <svg class="icon"><use href="#i-close"></use></svg>
+      </button>
+    </div>
+    <div class="filter-tabs" id="plans-tabs" role="tablist" aria-label="Фильтр планов">
+      <button type="button" role="tab" data-scope="upcoming">Предстоящие <span class="tab-count" data-count="upcoming">–</span></button>
+      <button type="button" role="tab" data-scope="overdue">Просроченные <span class="tab-count" data-count="overdue">–</span></button>
+      <button type="button" role="tab" data-scope="done">Выполненные <span class="tab-count" data-count="done">–</span></button>
+      <button type="button" role="tab" data-scope="all">Все <span class="tab-count" data-count="all">–</span></button>
+    </div>
+  </div>
+
+  <div class="plans-area" id="plans-area" aria-live="polite">
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card skeleton-card--short"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'daybook/js/plans.js' %}" defer></script>
+{% endblock %}

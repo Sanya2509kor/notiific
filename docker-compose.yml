@@ -1,0 +1,71 @@
+# Notiific в Docker: сайт (gunicorn) + фоновый планировщик напоминаний.
+#
+#   1. cp .env.example .env   — и заполнить DJANGO_SECRET_KEY и др. (см. README.md)
+#   2. docker compose up -d --build
+#
+# Сайт будет доступен на http://<сервер>:8013/ (порт меняется переменной APP_PORT).
+# Данные (db.sqlite3 и VAPID-ключи) хранятся в именованном volume notiific_data
+# и переживают пересборку и перезапуск контейнеров.
+#
+# Имя проекта зафиксировано: контейнеры, сеть и volume называются notiific-*
+# независимо от того, как называется каталог на сервере. Чужие сайты (например,
+# plans_money на порту 8011) не затрагиваются.
+
+name: notiific
+
+x-app-env: &app-env
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Скопируйте .env.example в .env и задайте DJANGO_SECRET_KEY}
+  DJANGO_DEBUG: ${DJANGO_DEBUG:-False}
+  DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-*}
+  DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-}
+  DJANGO_SECURE_COOKIES: ${DJANGO_SECURE_COOKIES:-False}
+  TIME_ZONE: ${TIME_ZONE:-Europe/Moscow}
+  VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:hello@notiific.app}
+  VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+  VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+  REMINDER_TICK_SECONDS: ${REMINDER_TICK_SECONDS:-15}
+  DJANGO_LOG_LEVEL: ${DJANGO_LOG_LEVEL:-INFO}
+  # Внутри контейнера база и ключи всегда лежат на volume.
+  SQLITE_PATH: /app/data/db.sqlite3
+  VAPID_KEYS_FILE: /app/data/.vapid_keys.json
+
+services:
+  web:
+    build: .
+    image: notiific:latest
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      # Миграции, collectstatic и VAPID-ключи выполняет только веб-сервис.
+      RUN_MIGRATIONS: "1"
+    ports:
+      # По умолчанию сайт слушает порт 8013 на всех интерфейсах.
+      # Если перед ним стоит nginx на этом же сервере — поставьте APP_BIND=127.0.0.1 в .env.
+      - "${APP_BIND:-0.0.0.0}:${APP_PORT:-8013}:8000"
+    volumes:
+      - notiific_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/manifest.webmanifest', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  scheduler:
+    build: .
+    image: notiific:latest
+    restart: unless-stopped
+    # Планировщик должен работать в одном экземпляре — не масштабируйте этот сервис.
+    command: ["python", "manage.py", "run_reminders", "--interval", "${REMINDER_TICK_SECONDS:-15}"]
+    environment:
+      <<: *app-env
+    volumes:
+      - notiific_data:/app/data
+    depends_on:
+      web:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+
+volumes:
+  notiific_data:

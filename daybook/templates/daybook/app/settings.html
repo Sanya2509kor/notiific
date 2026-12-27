@@ -1,0 +1,144 @@
+{% extends 'daybook/app/base_app.html' %}
+{% load static %}
+
+{% block app_content %}
+<div class="settings-page" id="settings-page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Персональные настройки</p>
+      <h1 class="page-title">Настройки</h1>
+    </div>
+  </header>
+
+  <div class="settings-grid">
+    <form method="post" class="settings-card settings-form" id="settings-form" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="form-alert" role="alert">
+          <svg class="icon"><use href="#i-alert"></use></svg>
+          <span>{{ form.non_field_errors.0 }}</span>
+        </div>
+      {% endif %}
+
+      <div class="settings-block">
+        <h2 class="card-title"><span class="card-title-icon"><svg class="icon"><use href="#i-bell"></use></svg></span> Напоминания по умолчанию</h2>
+        <p class="card-sub">Эти значения подставляются в каждый новый план — при желании их можно изменить в самом плане.</p>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="{{ form.default_remind_before.id_for_label }}">{{ form.default_remind_before.label }}</label>
+            {{ form.default_remind_before }}
+            {% if form.default_remind_before.errors %}<p class="field-error">{{ form.default_remind_before.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="field">
+            <label for="{{ form.default_repeat_interval.id_for_label }}">{{ form.default_repeat_interval.label }}</label>
+            {{ form.default_repeat_interval }}
+            {% if form.default_repeat_interval.errors %}<p class="field-error">{{ form.default_repeat_interval.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+        <p class="field-hint">Если не нажать «Начинаю» или «Готово», напоминание будет повторяться с выбранным интервалом.</p>
+      </div>
+
+      <div class="settings-block">
+        <h2 class="card-title"><span class="card-title-icon"><svg class="icon"><use href="#i-clock"></use></svg></span> Задачи без времени</h2>
+        <p class="card-sub">Планы «на весь день» тоже получают напоминания — в это время.</p>
+        <div class="field field--narrow">
+          <label for="{{ form.all_day_time.id_for_label }}">{{ form.all_day_time.label }}</label>
+          {{ form.all_day_time }}
+          {% if form.all_day_time.errors %}<p class="field-error">{{ form.all_day_time.errors.0 }}</p>{% endif %}
+          <p class="field-hint">{{ form.all_day_time.help_text }}</p>
+        </div>
+      </div>
+
+      <div class="settings-block">
+        <h2 class="card-title"><span class="card-title-icon"><svg class="icon"><use href="#i-moon"></use></svg></span> Тихие часы</h2>
+        <label class="switch-row">
+          {{ form.quiet_hours_enabled }}
+          <span class="switch-ui" aria-hidden="true"></span>
+          <span class="switch-text">
+            <strong>{{ form.quiet_hours_enabled.label }}</strong>
+            <span>{{ form.quiet_hours_enabled.help_text }}</span>
+          </span>
+        </label>
+        {% if form.quiet_hours_enabled.errors %}<p class="field-error">{{ form.quiet_hours_enabled.errors.0 }}</p>{% endif %}
+        <div class="field-row quiet-times" id="quiet-times">
+          <div class="field">
+            <label for="{{ form.quiet_start.id_for_label }}">{{ form.quiet_start.label }}</label>
+            {{ form.quiet_start }}
+            {% if form.quiet_start.errors %}<p class="field-error">{{ form.quiet_start.errors.0 }}</p>{% endif %}
+          </div>
+          <div class="field">
+            <label for="{{ form.quiet_end.id_for_label }}">{{ form.quiet_end.label }}</label>
+            {{ form.quiet_end }}
+            {% if form.quiet_end.errors %}<p class="field-error">{{ form.quiet_end.errors.0 }}</p>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-actions">
+        <button type="submit" class="btn btn--primary btn--lg">
+          <svg class="icon"><use href="#i-check"></use></svg> Сохранить настройки
+        </button>
+      </div>
+    </form>
+
+    <div class="settings-side">
+      <section class="settings-card" data-push-box>
+        <h2 class="card-title"><span class="card-title-icon"><svg class="icon"><use href="#i-bell"></use></svg></span> Push-уведомления</h2>
+        <p class="card-sub">Приходят, даже когда сайт или приложение закрыты. Нажмите на кнопку в уведомлении, чтобы взять задачу в работу.</p>
+        <div class="push-status-row">
+          <span class="status-dot" data-push-dot></span>
+          <div>
+            <strong data-push-title>Проверяем…</strong>
+            <span data-push-sub></span>
+          </div>
+        </div>
+        <div class="push-actions">
+          <button type="button" class="btn btn--primary" data-push-enable hidden>
+            <svg class="icon"><use href="#i-bell"></use></svg> Включить уведомления
+          </button>
+          <button type="button" class="btn btn--soft" data-push-test hidden>
+            <svg class="icon"><use href="#i-bell"></use></svg> Проверить
+          </button>
+          <button type="button" class="btn btn--ghost" data-push-disable hidden>Отключить на этом устройстве</button>
+        </div>
+        <p class="notify-hint" data-push-hint hidden></p>
+        {% if not push_supported %}
+          <p class="notify-hint">Сервер Web Push не настроен: не установлены библиотеки pywebpush / py-vapid / cryptography. Пока приложение открыто, уведомления всё равно будут приходить.</p>
+        {% endif %}
+      </section>
+
+      <section class="settings-card">
+        <h2 class="card-title"><span class="card-title-icon"><svg class="icon"><use href="#i-download"></use></svg></span> Приложение на устройстве</h2>
+        <p class="card-sub">Notiific устанавливается как приложение: отдельное окно, иконка на рабочем столе или экране «Домой» и работа без интернета.</p>
+        <button type="button" class="btn btn--soft" data-install-app hidden>
+          <svg class="icon"><use href="#i-download"></use></svg> Установить приложение
+        </button>
+        <p class="field-hint" data-install-hint>Откройте меню браузера и выберите «Установить приложение» или «На экран “Домой”».</p>
+      </section>
+
+      <section class="settings-card">
+        <h2 class="card-title"><span class="card-title-icon"><svg class="icon"><use href="#i-user"></use></svg></span> Аккаунт</h2>
+        <div class="account-row">
+          <div class="avatar avatar--lg" aria-hidden="true">{{ user.username|first|upper }}</div>
+          <div class="account-text">
+            <strong>{{ user.username }}</strong>
+            <span>{% if user.email %}{{ user.email }}{% else %}Email не указан{% endif %}</span>
+          </div>
+        </div>
+        <form action="{% url 'logout' %}" method="post" class="js-logout-form">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--danger-ghost btn--block">
+            <svg class="icon"><use href="#i-logout"></use></svg> Выйти из аккаунта
+          </button>
+        </form>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'daybook/js/settings.js' %}" defer></script>
+{% endblock %}
