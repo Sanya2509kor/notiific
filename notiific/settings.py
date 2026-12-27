@@ -1,5 +1,5 @@
 """
-Настройки проекта Notiific — ежедневник с PWA и push-уведомлениями.
+Настройки проекта «Мой день» (Notific) — ежедневник с PWA и push-уведомлениями.
 """
 import os
 import sys
@@ -128,7 +128,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # --- Web Push (VAPID) ---
 # Ключи можно задать через .env или они автоматически создадутся в .vapid_keys.json
 # при первом обращении (команда `python manage.py generate_vapid_keys`).
-VAPID_SUBJECT = os.getenv('VAPID_SUBJECT', 'mailto:hello@notiific.app')
+VAPID_SUBJECT = os.getenv('VAPID_SUBJECT', 'mailto:hello@notific.app')
 VAPID_PUBLIC_KEY = os.getenv('VAPID_PUBLIC_KEY', '')
 VAPID_PRIVATE_KEY = os.getenv('VAPID_PRIVATE_KEY', '')
 VAPID_KEYS_FILE = Path(os.getenv('VAPID_KEYS_FILE') or (BASE_DIR / '.vapid_keys.json'))

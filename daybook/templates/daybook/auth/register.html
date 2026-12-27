@@ -1,6 +1,6 @@
 {% extends 'daybook/base_public.html' %}
 
-{% block title %}Создать аккаунт — Notiific{% endblock %}
+{% block title %}Создать аккаунт — Мой день{% endblock %}
 {% block body_class %}auth-body{% endblock %}
 {% block page_id %}register{% endblock %}
 
@@ -9,11 +9,11 @@
   <aside class="auth-aside auth-aside--register">
     <a class="brand brand--on-dark" href="{% url 'landing' %}">
       <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M11 21.5l6 6 12-13.5" fill="none" stroke="#FFFDF8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="8.5" r="2.8" fill="#FFFDF8"/></svg></span>
-      <span class="brand-name">Notiific</span>
+      <span class="brand-name">Мой день</span>
     </a>
     <div class="auth-aside-copy">
       <h2>Один план —<br>и вы уже спокойны.</h2>
-      <p class="auth-aside-lead">Notiific запомнит всё, что вы запланировали, и напомнит в нужный момент. Вам останется только сделать.</p>
+      <p class="auth-aside-lead">«Мой день» запомнит всё, что вы запланировали, и напомнит в нужный момент. Вам останется только сделать.</p>
       <ul class="auth-points">
         <li><span class="point-check point-check--light"><svg class="icon"><use href="#i-check"></use></svg></span> Напоминание заранее — за 5 минут или за день</li>
         <li><span class="point-check point-check--light"><svg class="icon"><use href="#i-check"></use></svg></span> Повторы каждые 10 минут, пока не начнёте</li>
@@ -85,7 +85,7 @@
         </div>
 
         <button type="submit" class="btn btn--primary btn--lg btn--block">Создать аккаунт</button>
-        <p class="auth-terms">Нажимая кнопку, вы соглашаетесь пользоваться Notiific бережно и с удовольствием.</p>
+        <p class="auth-terms">Нажимая кнопку, вы соглашаетесь пользоваться приложением «Мой день» бережно и с удовольствием.</p>
       </form>
 
       <p class="auth-switch">Уже есть аккаунт? <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Войти</a></p>

@@ -21,7 +21,7 @@ class Command(BaseCommand):
         User = get_user_model()
         user, created = User.objects.get_or_create(
             username=DEMO_USERNAME,
-            defaults={'email': 'demo@notiific.app'},
+            defaults={'email': 'demo@notific.app'},
         )
         if created:
             user.set_password(DEMO_PASSWORD)

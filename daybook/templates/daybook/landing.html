@@ -1,16 +1,16 @@
 {% extends 'daybook/base_public.html' %}
 {% load static %}
 
-{% block title %}Notiific — ежедневник, который напомнит заранее и вовремя{% endblock %}
+{% block title %}Мой день — ежедневник, который напомнит заранее и вовремя{% endblock %}
 {% block body_class %}landing-body{% endblock %}
 {% block page_id %}landing{% endblock %}
 
 {% block content %}
 <header class="land-nav" id="top">
   <div class="land-container land-nav-inner">
-    <a class="brand" href="#top" aria-label="Notiific">
+    <a class="brand" href="#top" aria-label="Мой день">
       <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M11 21.5l6 6 12-13.5" fill="none" stroke="#FFFDF8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="8.5" r="2.8" fill="#FFFDF8"/></svg></span>
-      <span class="brand-name">Notiific</span>
+      <span class="brand-name">Мой день</span>
     </a>
     <nav class="land-nav-links" aria-label="Разделы страницы">
       <a href="#features">Возможности</a>
@@ -34,7 +34,7 @@
       <div class="hero-copy">
         <p class="hero-eyebrow"><span class="pulse-dot"></span> Ежедневник, который не даёт забыть</p>
         <h1>Планируйте день.<br><span class="hl">Напомним</span> вовремя.</h1>
-        <p class="hero-lead">Записывайте планы на любой день. Notiific предупредит заранее, напомнит в срок и повторит, если вы ещё не начали, — пока не нажмёте «Начинаю».</p>
+        <p class="hero-lead">Записывайте планы на любой день. «Мой день» предупредит заранее, напомнит в срок и повторит, если вы ещё не начали, — пока не нажмёте «Начинаю».</p>
         <div class="hero-cta">
           <a href="{% url 'register' %}" class="btn btn--primary btn--lg">Начать бесплатно <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
           <a href="{% url 'login' %}" class="btn btn--soft btn--lg">У меня есть аккаунт</a>
@@ -83,7 +83,7 @@
         <div class="mock-notif">
           <div class="mock-notif-head">
             <span class="mock-app-icon"><svg class="icon"><use href="#i-bell"></use></svg></span>
-            <span>Notiific · сейчас</span>
+            <span>Мой день · сейчас</span>
             <span class="mock-notif-dot"></span>
           </div>
           <strong>Через 15 минут: Созвон с командой</strong>
@@ -126,7 +126,7 @@
           </div>
           <div class="bento-visual">
             <div class="mini-notif">
-              <div class="mini-notif-head"><span class="mini-ico"><svg class="icon"><use href="#i-bell"></use></svg></span> Notiific · сейчас</div>
+              <div class="mini-notif-head"><span class="mini-ico"><svg class="icon"><use href="#i-bell"></use></svg></span> Мой день · сейчас</div>
               <strong>Через 15 минут: Созвон с командой</strong>
               <span>Начало в 14:30</span>
             </div>
@@ -173,13 +173,13 @@
           <div class="bento-copy">
             <span class="bento-icon"><svg class="icon"><use href="#i-download"></use></svg></span>
             <h3>Настоящее приложение</h3>
-            <p>Установите Notiific на телефон или компьютер. Оно открывается в отдельном окне с иконки на рабочем столе и продолжает работать без интернета.</p>
+            <p>Установите «Мой день» на телефон или компьютер. Он открывается в отдельном окне по нажатию на иконку и продолжает работать без интернета.</p>
             <div class="bento-tags"><span>PWA</span><span>Офлайн-режим</span><span>Windows · Android · iOS</span></div>
           </div>
           <div class="bento-visual bento-visual--app">
             <div class="app-tile">
               <span class="app-tile-icon"><svg viewBox="0 0 40 40"><path d="M11 21.5l6 6 12-13.5" fill="none" stroke="#FFFDF8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="8.5" r="2.8" fill="#FFFDF8"/></svg></span>
-              <span>Notiific</span>
+              <span>Мой день</span>
             </div>
             <div class="app-tile app-tile--ghost">
               <span class="app-tile-badge"><svg class="icon"><use href="#i-wifi-off"></use></svg> Офлайн</span>
@@ -241,7 +241,7 @@
         <div class="showcase-copy">
           <p class="eyebrow eyebrow--light">Уведомления, которые помогают</p>
           <h2>Уведомление, которое ждёт ответа</h2>
-          <p class="showcase-lead">Пока задача не взята в работу, Notiific будет напоминать. Одно нажатие кнопки в уведомлении — и вы уже в деле.</p>
+          <p class="showcase-lead">Пока задача не взята в работу, «Мой день» будет напоминать. Одно нажатие кнопки в уведомлении — и вы уже в деле.</p>
           <ol class="timeline">
             <li>
               <span class="timeline-time">14:15</span>
@@ -266,17 +266,17 @@
               <div class="phone-lock"><span>воскресенье</span><strong>27 декабря</strong></div>
               <div class="push-stack">
                 <div class="push-item push-item--old">
-                  <div class="push-head"><span class="push-ico"><svg class="icon"><use href="#i-bell"></use></svg></span><span>Notiific · 14:15</span></div>
+                  <div class="push-head"><span class="push-ico"><svg class="icon"><use href="#i-bell"></use></svg></span><span>Мой день · 14:15</span></div>
                   <strong>Через 15 минут: Созвон с командой</strong>
                   <p>Начало в 14:30.</p>
                 </div>
                 <div class="push-item push-item--old">
-                  <div class="push-head"><span class="push-ico"><svg class="icon"><use href="#i-bell"></use></svg></span><span>Notiific · 14:30</span></div>
+                  <div class="push-head"><span class="push-ico"><svg class="icon"><use href="#i-bell"></use></svg></span><span>Мой день · 14:30</span></div>
                   <strong>Пора выполнять: Созвон с командой</strong>
                   <p>Начало в 14:30. Нажмите «Начинаю», чтобы остановить повторы.</p>
                 </div>
                 <div class="push-item push-item--now">
-                  <div class="push-head"><span class="push-ico"><svg class="icon"><use href="#i-bell"></use></svg></span><span>Notiific · сейчас</span></div>
+                  <div class="push-head"><span class="push-ico"><svg class="icon"><use href="#i-bell"></use></svg></span><span>Мой день · сейчас</span></div>
                   <strong>Вы ещё не начали: Созвон с командой</strong>
                   <p>По плану в 14:30. Нажмите «Начинаю», чтобы остановить повторы.</p>
                   <div class="mock-notif-actions">
@@ -298,7 +298,7 @@
         <div class="cta-copy">
           <p class="eyebrow eyebrow--light">Пора начать</p>
           <h2>Меньше тревог. Больше сделанного.</h2>
-          <p>Создайте аккаунт за минуту — и уже сегодня Notiific напомнит о первом плане.</p>
+          <p>Создайте аккаунт за минуту — и уже сегодня «Мой день» напомнит о первом плане.</p>
         </div>
         <div class="cta-actions">
           <a href="{% url 'register' %}" class="btn btn--light btn--lg">Создать аккаунт <svg class="icon"><use href="#i-arrow-right"></use></svg></a>
@@ -314,7 +314,7 @@
     <div class="land-footer-brand">
       <a class="brand" href="#top">
         <span class="logo-mark logo-mark--sm" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M11 21.5l6 6 12-13.5" fill="none" stroke="#FFFDF8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="8.5" r="2.8" fill="#FFFDF8"/></svg></span>
-        <span class="brand-name">Notiific</span>
+        <span class="brand-name">Мой день</span>
       </a>
       <p>Ежедневник, который напомнит заранее, вовремя и ещё раз — если вы не начали.</p>
     </div>
@@ -323,7 +323,7 @@
       <a href="{% url 'register' %}">Создать аккаунт</a>
       <a href="#features">Возможности</a>
     </div>
-    <p class="land-footer-copy">© {{ current_year }} Notiific</p>
+    <p class="land-footer-copy">© {{ current_year }} Мой день</p>
   </div>
 </footer>
 {% endblock %}

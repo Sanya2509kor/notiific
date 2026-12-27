@@ -1,4 +1,4 @@
-# Notiific — образ приложения (Django + gunicorn + WhiteNoise).
+# Мой день (Notific) — образ приложения (Django + gunicorn + WhiteNoise).
 # Планировщик напоминаний запускается из этого же образа (см. docker-compose.yml).
 #
 # Сборка:  docker compose build   (или docker build -t notiific .)

@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Notiific — Service Worker: офлайн-кэш, push-уведомления, действия из push
+   Мой день (Notific) — Service Worker: офлайн-кэш, push-уведомления, действия из push
    ========================================================================== */
 'use strict';
 
 const CACHE_PREFIX = 'notiific-';
-const CACHE_NAME = 'notiific-v4';
+const CACHE_NAME = 'notiific-v5';
 const OFFLINE_URL = '/offline/';
 const ICON_192 = '/static/daybook/icons/icon-192.png';
 
@@ -75,7 +75,7 @@ async function handleNavigation(request) {
     const offline = await caches.match(OFFLINE_URL);
     if (offline) return offline;
     return new Response(
-      '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Нет соединения — Notiific</title><body style="font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#F5F1E8;color:#1E1A15;text-align:center;padding:24px"><div><h1>Нет соединения</h1><p>Проверьте интернет и попробуйте открыть страницу снова.</p><button onclick="location.reload()" style="padding:12px 20px;border:0;border-radius:12px;background:#F0521C;color:#fff;font-weight:700">Обновить</button></div></body></html>',
+      '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Нет соединения — Мой день</title><body style="font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#F5F1E8;color:#1E1A15;text-align:center;padding:24px"><div><h1>Нет соединения</h1><p>Проверьте интернет и попробуйте открыть страницу снова.</p><button onclick="location.reload()" style="padding:12px 20px;border:0;border-radius:12px;background:#F0521C;color:#fff;font-weight:700">Обновить</button></div></body></html>',
       { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }
     );
   }
@@ -139,10 +139,10 @@ self.addEventListener('push', (event) => {
   try {
     payload = event.data ? event.data.json() : {};
   } catch (e) {
-    payload = { title: 'Notiific', body: event.data ? event.data.text() : 'Новое напоминание' };
+    payload = { title: 'Мой день', body: event.data ? event.data.text() : 'Новое напоминание' };
   }
 
-  const title = payload.title || 'Notiific';
+  const title = payload.title || 'Мой день';
   const isTask = !!payload.task_id;
   const actions = Array.isArray(payload.actions) ? payload.actions : [];
   const options = {

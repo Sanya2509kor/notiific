@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notiific — публичные страницы: лендинг, вход, регистрация, офлайн, 404
+   Мой день (Notific) — публичные страницы: лендинг, вход, регистрация, офлайн, 404
    ========================================================================== */
 
 .landing-body {
@@ -575,6 +575,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
   padding: 28px;
   border: 1px solid var(--line);
   border-radius: var(--radius-xl);
@@ -603,6 +604,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   min-height: 80px;
   margin-top: 8px;
   padding: 14px;
@@ -1131,6 +1133,8 @@
   .land-container { width: calc(100% - 32px); }
   .land-nav-inner { height: 66px; gap: 10px; }
   .brand-name { font-size: 17px; }
+  .land-nav .brand { gap: 8px; }
+  .land-nav .brand-name { font-size: 15.5px; }
   .hero-lead { font-size: 16px; margin-top: 18px; }
   .hero-cta { margin-top: 24px; }
   .hero-cta .btn { flex: 1 1 auto; }
@@ -1157,10 +1161,12 @@
 }
 
 @media (max-width: 460px) {
-  .land-nav-actions { gap: 6px; }
+  .land-nav-inner { gap: 6px; }
+  .land-nav .brand-name { font-size: 15px; }
+  .land-nav-actions { gap: 4px; }
   .land-login-link { display: none; }
-  .land-nav-actions .btn--primary { padding: 9px 14px; font-size: 13px; }
-  .land-nav-actions .icon-btn { width: 36px; height: 36px; }
+  .land-nav-actions .btn--primary { padding: 8px 10px; font-size: 12px; }
+  .land-nav-actions .icon-btn { width: 34px; height: 34px; }
   .hero-eyebrow { font-size: 12px; padding: 7px 12px 7px 10px; }
   .hero-stage { min-height: 500px; }
   .mock-planner { width: 88%; }
@@ -1169,4 +1175,11 @@
   .hero-points { gap: 8px 14px; font-size: 13px; }
   .loop-label { width: 92px; font-size: 11.5px; }
   .app-tile { min-width: 0; }
+}
+
+@media (max-width: 350px) {
+  .land-nav-inner { gap: 6px; }
+  .land-nav .brand-name { font-size: 14px; }
+  .land-nav-actions .icon-btn { display: none; }
+  .land-nav-actions .btn--primary { padding: 8px 10px; font-size: 12px; }
 }

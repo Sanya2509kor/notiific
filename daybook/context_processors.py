@@ -5,7 +5,7 @@ from .services import get_profile
 
 def site_context(request):
     ctx = {
-        'SITE_NAME': 'Notiific',
+        'SITE_NAME': 'Мой день',
         'current_year': timezone.localdate().year,
     }
     if request.user.is_authenticated:

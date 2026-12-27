@@ -1,4 +1,4 @@
-"""Тесты Notiific: планировщик напоминаний, API, push, страницы и формы."""
+"""Тесты «Мой день» (Notific): планировщик напоминаний, API, push, страницы и формы."""
 from __future__ import annotations
 
 import json
@@ -1432,7 +1432,8 @@ class PublicPageTests(TestCase):
     def test_landing_anonymous(self):
         response = self.client.get(reverse('landing'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Notiific')
+        self.assertContains(response, 'Мой день')
+        self.assertNotContains(response, 'Notiific')
         self.assertContains(response, '/static/daybook/css/site.css')
 
     def test_landing_redirects_authenticated(self):
@@ -1690,6 +1691,8 @@ class PwaTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response['Content-Type'], 'application/manifest+json')
         data = json.loads(response.content)
+        self.assertEqual(data['short_name'], 'Мой день')
+        self.assertIn('Мой день', data['name'])
         self.assertEqual(data['start_url'], '/today/')
         self.assertEqual(data['scope'], '/')
         self.assertEqual(data['display'], 'standalone')
@@ -1712,7 +1715,7 @@ class PwaTests(TestCase):
     def test_offline_page(self):
         response = self.client.get(reverse('offline'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Notiific')
+        self.assertContains(response, 'Мой день')
 
     def test_custom_404(self):
         response = self.client.get('/this-page-does-not-exist/')

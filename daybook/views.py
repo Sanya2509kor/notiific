@@ -34,7 +34,7 @@ MONTHS_NOMINATIVE = [
     'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь',
 ]
 PAGE_TITLES = {
-    'day': 'Мой день',
+    'day': 'Сегодня',
     'calendar': 'Календарь',
     'all': 'Все планы',
     'settings': 'Настройки',
@@ -265,8 +265,8 @@ def settings_view(request):
 @require_GET
 def manifest_view(request):
     manifest = {
-        'name': 'Notiific — ежедневник с напоминаниями',
-        'short_name': 'Notiific',
+        'name': 'Мой день — ежедневник с напоминаниями',
+        'short_name': 'Мой день',
         'description': 'Планируйте день и получайте push-уведомления заранее и вовремя. Повторим, если задача ещё не начата.',
         'lang': 'ru',
         'dir': 'ltr',
@@ -300,7 +300,8 @@ def manifest_view(request):
         ],
     }
     response = HttpResponse(json.dumps(manifest, ensure_ascii=False, indent=2), content_type='application/manifest+json')
-    response['Cache-Control'] = 'public, max-age=3600'
+    # Небольшой срок кэша: браузер быстрее подхватывает изменения названия и иконок.
+    response['Cache-Control'] = 'public, max-age=300'
     return response
 
 

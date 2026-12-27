@@ -1,4 +1,4 @@
-/* Notiific — календарь на месяц */
+/* Мой день (Notific) — календарь на месяц */
 (function () {
   'use strict';
 

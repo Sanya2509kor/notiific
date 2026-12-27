@@ -1,4 +1,4 @@
-"""Генерация иконок Notiific (запускается один раз, результат лежит в static/daybook/icons)."""
+"""Генерация иконок «Мой день» (Notific) (запускается один раз, результат лежит в static/daybook/icons)."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 

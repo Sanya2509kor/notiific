@@ -1,4 +1,4 @@
-# Notiific — ежедневник с PWA и push-напоминаниями
+# Мой день (Notific) — ежедневник с PWA и push-напоминаниями
 
 Веб-приложение на Django: записывайте планы на любой день, получайте push-уведомления
 заранее и в срок, а если задача ещё не начата — приложение будет напоминать о ней
@@ -134,9 +134,9 @@ nano .env
 DJANGO_SECRET_KEY=<длинная случайная строка>
 DJANGO_DEBUG=False
 # домен и/или IP сервера через запятую
-DJANGO_ALLOWED_HOSTS=notiific.example.ru,85.12.34.56
+DJANGO_ALLOWED_HOSTS=notific.example.ru,85.12.34.56
 # если сайт открывается по HTTPS
-DJANGO_CSRF_TRUSTED_ORIGINS=https://notiific.example.ru
+DJANGO_CSRF_TRUSTED_ORIGINS=https://notific.example.ru
 TIME_ZONE=Europe/Moscow
 APP_PORT=8013
 APP_BIND=0.0.0.0
@@ -156,7 +156,7 @@ docker compose ps
 
 - Порт **8013** должен быть свободен и открыт в фаерволе сервера. Compose создаёт собственную
   сеть `notiific_default` и не конфликтует с уже запущенными на сервере сайтами и контейнерами.
-- Если на сервере уже есть nginx, проксирующий другие сайты, он может проксировать и Notiific
+- Если на сервере уже есть nginx, проксирующий другие сайты, он может проксировать и «Мой день»
   на `http://127.0.0.1:8013`; тогда в `.env` удобно поставить `APP_BIND=127.0.0.1`, чтобы порт
   не был доступен снаружи напрямую.
 - Планировщик `scheduler` не масштабируйте (`--scale` не нужен) — он должен работать в одном
@@ -214,8 +214,8 @@ HTTPS-прокси (nginx + Let's Encrypt, Caddy или Traefik), проксир
 и укажите в `.env`:
 
 ```dotenv
-DJANGO_ALLOWED_HOSTS=notiific.example.ru
-DJANGO_CSRF_TRUSTED_ORIGINS=https://notiific.example.ru
+DJANGO_ALLOWED_HOSTS=notific.example.ru
+DJANGO_CSRF_TRUSTED_ORIGINS=https://notific.example.ru
 DJANGO_SECURE_COOKIES=True
 APP_BIND=127.0.0.1
 ```
@@ -225,7 +225,7 @@ APP_BIND=127.0.0.1
 ```nginx
 server {
     listen 443 ssl;
-    server_name notiific.example.ru;
+    server_name notific.example.ru;
 
     location / {
         proxy_pass http://127.0.0.1:8013;

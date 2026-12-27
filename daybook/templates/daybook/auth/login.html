@@ -1,6 +1,6 @@
 {% extends 'daybook/base_public.html' %}
 
-{% block title %}Вход — Notiific{% endblock %}
+{% block title %}Вход — Мой день{% endblock %}
 {% block body_class %}auth-body{% endblock %}
 {% block page_id %}login{% endblock %}
 
@@ -9,7 +9,7 @@
   <aside class="auth-aside">
     <a class="brand brand--on-dark" href="{% url 'landing' %}">
       <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M11 21.5l6 6 12-13.5" fill="none" stroke="#FFFDF8" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="8.5" r="2.8" fill="#FFFDF8"/></svg></span>
-      <span class="brand-name">Notiific</span>
+      <span class="brand-name">Мой день</span>
     </a>
     <div class="auth-aside-copy">
       <h2>С возвращением!<br>Сегодня отличный день, чтобы всё успеть.</h2>
@@ -22,7 +22,7 @@
     <div class="auth-aside-card" aria-hidden="true">
       <div class="mock-notif-head">
         <span class="mock-app-icon"><svg class="icon"><use href="#i-bell"></use></svg></span>
-        <span>Notiific · сейчас</span>
+        <span>Мой день · сейчас</span>
         <span class="mock-notif-dot"></span>
       </div>
       <strong>Через 15 минут: Созвон с командой</strong>

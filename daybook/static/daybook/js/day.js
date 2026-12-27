@@ -1,4 +1,4 @@
-/* Notiific — страница дня: полоса недели, быстрый ввод, задачи, сводка */
+/* Мой день (Notific) — страница дня: полоса недели, быстрый ввод, задачи, сводка */
 (function () {
   'use strict';
 
@@ -98,7 +98,7 @@
       els.todayBtn.disabled = delta === 0;
       els.todayBtn.classList.toggle('is-current', delta === 0);
     }
-    document.title = (delta === 0 ? 'Сегодня' : d.getDate() + ' ' + (months[d.getMonth()] || '')) + ' — Notiific';
+    document.title = (delta === 0 ? 'Сегодня' : d.getDate() + ' ' + (months[d.getMonth()] || '')) + ' — Мой день';
   }
 
   function dotsFor(iso) {

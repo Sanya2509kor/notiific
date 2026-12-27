@@ -1,4 +1,4 @@
-# Notiific в Docker: сайт (gunicorn) + фоновый планировщик напоминаний.
+# Мой день (Notific) в Docker: сайт (gunicorn) + фоновый планировщик напоминаний.
 #
 #   1. cp .env.example .env   — и заполнить DJANGO_SECRET_KEY и др. (см. README.md)
 #   2. docker compose up -d --build
@@ -20,7 +20,7 @@ x-app-env: &app-env
   DJANGO_CSRF_TRUSTED_ORIGINS: ${DJANGO_CSRF_TRUSTED_ORIGINS:-}
   DJANGO_SECURE_COOKIES: ${DJANGO_SECURE_COOKIES:-False}
   TIME_ZONE: ${TIME_ZONE:-Europe/Moscow}
-  VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:hello@notiific.app}
+  VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:hello@notific.app}
   VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
   VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
   REMINDER_TICK_SECONDS: ${REMINDER_TICK_SECONDS:-15}

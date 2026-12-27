@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Notiific — ядро приложения: API, даты, карточки задач, модалки, push, лента
+   Мой день (Notific) — ядро приложения: API, даты, карточки задач, модалки, push, лента
    ========================================================================== */
 (function () {
   'use strict';
@@ -921,7 +921,7 @@
     });
     $all('[data-install-hint]').forEach(function (el) {
       if (standalone) el.textContent = 'Приложение уже установлено — вы открываете его в отдельном окне.';
-      else if (deferredInstallPrompt) el.textContent = 'Нажмите «Установить приложение» — браузер добавит Notiific на устройство.';
+      else if (deferredInstallPrompt) el.textContent = 'Нажмите «Установить приложение» — браузер добавит «Мой день» на устройство.';
       else if (isIOS()) el.textContent = 'В Safari нажмите «Поделиться» → «На экран “Домой”», чтобы установить приложение.';
       else el.textContent = 'Откройте меню браузера и выберите «Установить приложение» или «На экран “Домой”».';
     });
@@ -935,7 +935,7 @@
   window.addEventListener('appinstalled', function () {
     deferredInstallPrompt = null;
     updateInstallUI();
-    toast('Приложение установлено. Открывайте Notiific с иконки на устройстве!', 'success');
+    toast('Приложение установлено. Открывайте «Мой день» с иконки на устройстве!', 'success');
   });
   document.addEventListener('click', function (event) {
     var btn = event.target.closest('[data-install-app]');
@@ -1029,7 +1029,7 @@
         dot: 'is-warn',
         title: 'Установите на экран «Домой»',
         sub: 'Так push работают на iPhone и iPad',
-        hint: 'В Safari нажмите «Поделиться» → «На экран “Домой”», затем откройте Notiific с иконки. Пока приложение открыто в браузере, напоминания приходят на страницу.',
+        hint: 'В Safari нажмите «Поделиться» → «На экран “Домой”», затем откройте «Мой день» с иконки. Пока приложение открыто в браузере, напоминания приходят на страницу.',
         hintWarn: false,
         canEnable: false, canTest: false, canDisable: false
       };
