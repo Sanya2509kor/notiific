@@ -4,7 +4,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'notiific-';
-const CACHE_NAME = 'notiific-v3';
+const CACHE_NAME = 'notiific-v4';
 const OFFLINE_URL = '/offline/';
 const ICON_192 = '/static/daybook/icons/icon-192.png';
 
@@ -35,7 +35,9 @@ const PRECACHE_ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
+      // cache: 'reload' — чтобы новый кэш гарантированно получил свежие
+      // css/js, даже если браузер держит старые файлы в HTTP-кэше.
+      .then((cache) => cache.addAll(PRECACHE_ASSETS.map((url) => new Request(url, { cache: 'reload' }))))
       .catch(() => {})
       .then(() => self.skipWaiting())
   );

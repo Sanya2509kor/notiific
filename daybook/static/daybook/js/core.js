@@ -372,6 +372,56 @@
   }
 
   // -------------------------------------------------------------------------
+  // Модальные окна: блокировка фона и привязка к видимой области экрана
+  // -------------------------------------------------------------------------
+  function syncModalLock() {
+    var root = document.documentElement;
+    var anyOpen = !!document.querySelector('dialog.modal[open]');
+    if (anyOpen === root.classList.contains('modal-open')) return;
+    if (anyOpen) {
+      var scrollbar = Math.max(0, window.innerWidth - root.clientWidth);
+      root.style.setProperty('--scrollbar-width', scrollbar + 'px');
+    }
+    root.classList.toggle('modal-open', anyOpen);
+    if (!anyOpen) root.style.removeProperty('--scrollbar-width');
+  }
+
+  function focusField(el) {
+    if (!el) return;
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    if (el.scrollIntoView) {
+      try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+    }
+  }
+
+  // На iOS/Android экранная клавиатура не меняет layout viewport, а только
+  // visualViewport. Пишем его размеры в CSS-переменные: по ним шторка
+  // модального окна (app.css, @media max-width: 640px) встаёт ровно над
+  // клавиатурой, и страницу не «водит» при вводе текста.
+  function initViewportSync() {
+    var vv = window.visualViewport;
+    if (!vv) return;
+    var root = document.documentElement;
+    var frame = 0;
+    function apply() {
+      frame = 0;
+      if (vv.scale && Math.abs(vv.scale - 1) > 0.01) return; // ручной зум не трогаем
+      root.style.setProperty('--vv-height', vv.height + 'px');
+      root.style.setProperty('--vv-top', (vv.offsetTop || 0) + 'px');
+    }
+    function schedule() {
+      if (frame) return;
+      if (window.requestAnimationFrame) frame = window.requestAnimationFrame(apply);
+      else { frame = 1; setTimeout(apply, 16); }
+    }
+    apply();
+    vv.addEventListener('resize', schedule);
+    vv.addEventListener('scroll', schedule);
+    window.addEventListener('resize', schedule);
+    window.addEventListener('orientationchange', function () { setTimeout(apply, 250); });
+  }
+
+  // -------------------------------------------------------------------------
   // Диалог подтверждения
   // -------------------------------------------------------------------------
   var confirmDialog = null;
@@ -411,6 +461,7 @@
 
   function finishConfirm(result) {
     if (confirmDialog && confirmDialog.open) confirmDialog.close();
+    syncModalLock();
     var resolve = confirmResolve;
     confirmResolve = null;
     if (resolve) resolve(result);
@@ -427,8 +478,12 @@
     okBtn.className = 'btn ' + (options.danger ? 'btn--danger-ghost' : 'btn--primary');
     return new Promise(function (resolve) {
       confirmResolve = resolve;
-      if (typeof dlg.showModal === 'function') dlg.showModal();
-      else resolve(window.confirm((options.title || '') + '\n' + (options.text || '')));
+      if (typeof dlg.showModal === 'function') {
+        dlg.showModal();
+        syncModalLock();
+      } else {
+        resolve(window.confirm((options.title || '') + '\n' + (options.text || '')));
+      }
     });
   }
 
@@ -540,7 +595,7 @@
     }
     if (firstKey) {
       var target = modal && modal.querySelector(FIELD_FOCUS[firstKey] || '');
-      if (target && target.focus) target.focus();
+      focusField(target);
     }
   }
 
@@ -650,6 +705,7 @@
     $('#task-time', modal).addEventListener('change', updateTimeHint);
 
     modal.addEventListener('close', function () {
+      syncModalLock();
       clearModalErrors();
       modalState.submitting = false;
       var submit = $('#task-submit');
@@ -764,10 +820,21 @@
     updateDateChips();
     if (typeof modal.showModal === 'function') modal.showModal();
     else modal.setAttribute('open', 'open');
-    setTimeout(function () {
-      var titleInput = $('#task-title');
-      if (titleInput) { titleInput.focus(); titleInput.setSelectionRange(titleInput.value.length, titleInput.value.length); }
-    }, 40);
+    syncModalLock();
+    // На сенсорных устройствах не фокусируем поле программно: иначе iOS/Android
+    // сами поднимают клавиатуру и прокручивают экран ещё до того, как пользователь
+    // коснулся поля. На компьютере фокус в заголовке удобен — оставляем.
+    var coarsePointer = false;
+    try { coarsePointer = window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
+    if (!coarsePointer) {
+      setTimeout(function () {
+        if (!modal.open) return;
+        var titleInput = $('#task-title');
+        if (!titleInput) return;
+        try { titleInput.focus({ preventScroll: true }); } catch (e) { titleInput.focus(); }
+        try { titleInput.setSelectionRange(titleInput.value.length, titleInput.value.length); } catch (e) {}
+      }, 40);
+    }
   }
 
   // -------------------------------------------------------------------------
@@ -1429,6 +1496,9 @@
   // Инициализация
   // -------------------------------------------------------------------------
   function initCore() {
+    initViewportSync();
+    syncModalLock();
+    document.addEventListener('toggle', syncModalLock, true);
     initTaskModal();
     showServerMessages();
     updateInstallUI();

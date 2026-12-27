@@ -342,13 +342,15 @@ a { color: inherit; }
 .optional { margin-left: 4px; font-size: 12px; font-weight: 550; color: var(--faint); }
 .field-input {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: 11px 14px;
   border: 1.5px solid var(--line);
   border-radius: 14px;
   background: var(--surface);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 550;
   line-height: 1.4;
   transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
@@ -562,12 +564,16 @@ textarea { font-family: var(--font-sans); }
 
 /* iOS Safari (и некоторые мобильные браузеры) сам приближает страницу к полю,
    у которого шрифт меньше 16px, и после ввода не возвращает масштаб обратно —
-   страницу начинает «водить» влево-вправо. На сенсорных экранах и узких окнах
-   держим для всех полей ввода 16px, чтобы зум не срабатывал. */
-@media (pointer: coarse), (max-width: 640px) {
+   страницу начинает «водить» влево-вправо. Поэтому у всех полей ввода базовый
+   размер 16px (а не только по медиазапросу: на iOS он иногда не срабатывает —
+   например, на iPad с подключённой клавиатурой или в режиме «версия для ПК»).
+   Правило ниже — страховка для любых полей, добавленных без этих классов. */
+@media (pointer: coarse), (hover: none), (max-width: 640px) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="range"]):not([type="file"]),
   select:not([disabled]),
   textarea:not([disabled]) {
     font-size: 16px;
   }
 }
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value { font-size: inherit; }
