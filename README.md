@@ -13,6 +13,18 @@
   - в срок («Пора выполнять»);
   - повтор каждые N минут (5/10/15/20/30/60 или своё значение), пока задача не взята в работу;
   - «Отложить на 10 минут» — разово перенести ближайшее напоминание.
+- **Повторяющиеся планы** — каждый день, по будням (Пн–Пт), раз в неделю или раз в месяц.
+  Каждое повторение — обычный план на свой день: его можно отдельно выполнить, перенести
+  или удалить (только этот день или все повторения). Невыполненные вчерашние повторения
+  помечаются как «Пропущено» и больше не напоминают о себе.
+- **Пачки дел** — отдельный раздел для именованных списков повторяющихся заданий
+  («Утренняя рутина», «Планы на работу» и т. п.). У пачки общее повторение и первый день,
+  а у каждого задания внутри — своё название, время, заметка, приоритет и напоминания.
+  В выбранном ритме задания пачки появляются в ежедневнике и присылают push-уведомления;
+  в пачке можно добавлять, редактировать и удалять задания, менять повторение всей пачки
+  (расписание пересчитается, выполненные и начатые дела сохранятся) или убрать отдельное
+  задание из пачки через «Не повторяется». Отдельные повторяющиеся планы, созданные вне
+  пачек, показаны на странице «Пачки» в блоке «Отдельные повторяющиеся планы».
 - **Задачи на весь день** (без времени) — напоминание в заданное в настройках время (по умолчанию 09:00).
 - **Тихие часы** (по умолчанию 23:00–08:00) — повторные напоминания, попавшие на ночь,
   переносятся на утро; первое «в срок» уведомление приходит как обычно.
@@ -73,7 +85,7 @@ start.bat
 | `python -X utf8 manage.py process_reminders` | Один проход отправки напоминаний (для cron) |
 | `python -X utf8 manage.py generate_vapid_keys [--force]` | Создать/пересоздать VAPID-ключи в `.vapid_keys.json` |
 | `python -X utf8 manage.py seed_demo [--reset]` | Демо-аккаунт с примерами |
-| `python -X utf8 manage.py test daybook` | Тесты (141 тест) |
+| `python -X utf8 manage.py test daybook` | Тесты (199 тестов) |
 
 ## Push-уведомления: требования
 
@@ -254,15 +266,15 @@ server {
 ```
 notiific/            настройки Django
 daybook/
-  models.py          Profile, Task, PushSubscription, NotificationLog
-  services.py        расписание напоминаний, тексты, рассылка push
-  api.py             JSON API (/api/tasks/, /api/push/*, /api/feed/, /api/push/action/)
+  models.py          Profile, Task, TaskSeries, TaskPack, PushSubscription, NotificationLog
+  services.py        расписание напоминаний, тексты, рассылка push, пачки дел
+  api.py             JSON API (/api/tasks/, /api/packs/*, /api/push/*, /api/feed/, /api/push/action/)
   views.py           страницы, manifest, service worker
   forms.py           вход, регистрация, настройки
   push.py            VAPID-ключи и отправка через pywebpush
   tests.py           тесты
   management/commands/  run_reminders, process_reminders, generate_vapid_keys, seed_demo
-  static/daybook/    css (tokens/app/site), js (core/day/calendar/plans/settings/site/sw), шрифты, иконки
+  static/daybook/    css (tokens/app/site), js (core/day/calendar/plans/packs/pack/settings/site/sw), шрифты, иконки
   templates/daybook/ шаблоны страниц
 scripts/make_icons.py  генератор иконок PWA
 start.bat            запуск сайта и планировщика в Windows

@@ -19,11 +19,13 @@ from django.views.decorators.http import require_GET
 
 from . import push
 from .forms import LoginForm, RegisterForm, SettingsForm
-from .models import NotificationLog, PushSubscription
+from .models import NotificationLog, PushSubscription, TaskPack
 from .services import (
     MONTHS_GENITIVE,
+    RECURRENCE_PRESETS,
     REMIND_PRESETS,
     REPEAT_PRESETS,
+    WEEKDAYS_DATIVE,
     WEEKDAYS_FULL,
     WEEKDAYS_SHORT,
     get_profile,
@@ -37,6 +39,7 @@ PAGE_TITLES = {
     'day': 'Сегодня',
     'calendar': 'Календарь',
     'all': 'Все планы',
+    'packs': 'Пачки',
     'settings': 'Настройки',
 }
 
@@ -73,6 +76,7 @@ def build_app_config(request, page: str, **extra) -> dict:
             'allDayTime': profile.all_day_time.strftime('%H:%M'),
             'remindPresets': [{'value': v, 'label': label} for v, label in REMIND_PRESETS],
             'repeatPresets': [{'value': v, 'label': label} for v, label in REPEAT_PRESETS],
+            'recurrencePresets': [{'value': v, 'label': label} for v, label in RECURRENCE_PRESETS],
         },
         'locale': {
             # months — с индексом-месяцем (1..12) для календаря,
@@ -81,6 +85,7 @@ def build_app_config(request, page: str, **extra) -> dict:
             'monthsGenitive': MONTHS_GENITIVE[1:],
             'weekdaysShort': WEEKDAYS_SHORT,
             'weekdaysFull': WEEKDAYS_FULL,
+            'weekdaysDative': WEEKDAYS_DATIVE,
         },
         'push': {
             'publicKey': push.get_public_key(),
@@ -88,6 +93,9 @@ def build_app_config(request, page: str, **extra) -> dict:
         },
         'urls': {
             'tasks': reverse('api_tasks'),
+            'packs': reverse('api_packs'),
+            'packsPage': reverse('packs'),
+            'packItems': '/api/pack-items/',
             'feed': reverse('api_feed'),
             'pushKey': reverse('api_push_key'),
             'pushSubscribe': reverse('api_push_subscribe'),
@@ -226,6 +234,34 @@ def all_tasks_view(request):
         request,
         'daybook/app/all_tasks.html',
         {'app_config': config, 'page_title': PAGE_TITLES['all'], 'active_nav': 'all'},
+    )
+
+
+@login_required
+def packs_view(request):
+    config = build_app_config(request, 'packs')
+    return render(
+        request,
+        'daybook/app/packs.html',
+        {'app_config': config, 'page_title': PAGE_TITLES['packs'], 'active_nav': 'packs'},
+    )
+
+
+@login_required
+def pack_detail_view(request, pk: int):
+    pack = TaskPack.objects.filter(pk=pk, user=request.user).first()
+    if pack is None:
+        raise Http404('Пачка не найдена')
+    config = build_app_config(request, 'pack', pack={'id': pack.pk})
+    return render(
+        request,
+        'daybook/app/pack.html',
+        {
+            'app_config': config,
+            'page_title': pack.name,
+            'active_nav': 'packs',
+            'pack': pack,
+        },
     )
 
 

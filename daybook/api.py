@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 
 from . import push
-from .models import NotificationLog, Profile, PushSubscription, Task
+from .models import NotificationLog, Profile, PushSubscription, Task, TaskPack, TaskSeries
 from .services import (
     MAX_REMIND_BEFORE,
     MAX_REPEAT_INTERVAL,
@@ -20,17 +20,32 @@ from .services import (
     MIN_REPEAT_INTERVAL,
     SNOOZE_MINUTES,
     apply_status,
+    convert_task_to_series,
+    create_pack,
+    create_pack_item,
+    create_series_task,
+    delete_pack,
+    delete_task,
+    ensure_series_for_range,
+    expire_missed_series_tasks,
     format_dt_label,
     get_profile,
     initial_schedule,
     log_to_dict,
+    pack_item_to_dict,
+    pack_to_dict,
     send_test_notification,
     snooze_task,
+    standalone_series_to_dict,
     task_to_dict,
+    update_pack,
+    update_pack_item,
+    update_series_occurrence,
 )
 
 PRIORITY_ORDER = {Task.Priority.HIGH: 0, Task.Priority.NORMAL: 1, Task.Priority.LOW: 2}
 LIST_SCOPES = {'upcoming', 'overdue', 'done', 'all'}
+PACK_ITEM_FIELDS = {'title', 'notes', 'time', 'priority', 'remind_before', 'repeat_interval'}
 
 
 class ApiError(Exception):
@@ -197,8 +212,69 @@ def validate_task_payload(data: dict, *, partial: bool, profile: Profile) -> dic
         except (ValueError, TypeError):
             errors['repeat_interval'] = 'Интервал повтора — от 1 минуты до 24 часов.'
 
+    if not partial or 'recurrence' in data:
+        recurrence = data.get('recurrence', 'none')
+        allowed = {'none', *TaskSeries.Recurrence.values}
+        if recurrence not in allowed:
+            errors['recurrence'] = 'Выберите вариант повторения из списка.'
+        else:
+            cleaned['recurrence'] = recurrence
+
     if errors:
         raise ApiError('Проверьте заполнение полей.', status=400, errors=errors)
+    return cleaned
+
+
+def validate_pack_payload(data: dict, *, partial: bool) -> dict:
+    """Валидирует название, повторение и первый день пачки."""
+    errors: dict[str, str] = {}
+    cleaned: dict = {}
+
+    if not partial or 'name' in data:
+        raw_name = data.get('name')
+        name = raw_name.strip() if isinstance(raw_name, str) else ''
+        if not name:
+            errors['name'] = 'Введите название пачки.'
+        elif len(name) > 120:
+            errors['name'] = 'Название слишком длинное — до 120 символов.'
+        else:
+            cleaned['name'] = name
+
+    if not partial or 'recurrence' in data:
+        recurrence = data.get('recurrence', TaskSeries.Recurrence.DAILY)
+        if recurrence not in TaskSeries.Recurrence.values:
+            errors['recurrence'] = 'Выберите вариант повторения из списка (каждый день, по будням, каждую неделю или каждый месяц).'
+        else:
+            cleaned['recurrence'] = recurrence
+
+    if not partial or 'start_date' in data:
+        raw_date = data.get('start_date')
+        try:
+            parsed_date = date.fromisoformat(str(raw_date).strip())
+            if not (2000 <= parsed_date.year <= 2100):
+                raise ValueError
+            cleaned['start_date'] = parsed_date
+        except (ValueError, TypeError):
+            errors['start_date'] = 'Укажите корректную дату.'
+
+    if errors:
+        raise ApiError('Проверьте заполнение полей.', status=400, errors=errors)
+    return cleaned
+
+
+def validate_pack_item_payload(data: dict, *, partial: bool, profile: Profile) -> dict:
+    """Валидирует поля задания пачки.
+
+    Повторение и первый день у задания не свои — они общие у пачки,
+    поэтому эти ключи игнорируются. Остальные поля проверяются как у задачи.
+    """
+    sanitized = {key: value for key, value in data.items() if key in PACK_ITEM_FIELDS}
+    if not partial:
+        sanitized.setdefault('date', '2000-01-01')
+        sanitized.setdefault('recurrence', TaskSeries.Recurrence.DAILY)
+    cleaned = validate_task_payload(sanitized, partial=partial, profile=profile)
+    cleaned.pop('date', None)
+    cleaned.pop('recurrence', None)
     return cleaned
 
 
@@ -215,6 +291,31 @@ def sort_tasks_for_range(tasks: list[Task]):
             t.pk,
         ),
     )
+
+
+def collapse_series_occurrences(items: list[dict], today_iso: str) -> list[dict]:
+    """В общем списке оставляет у повторяющихся планов только ближайшее будущее вхождение.
+
+    История (выполненные и пропущенные) сохраняется целиком, а вместо череды
+    одинаковых будущих задач показывается одна — ближайшая.
+    """
+    kept: list[dict] = []
+    nearest: dict[int, dict] = {}
+    for item in items:
+        series_id = item.get('series_id')
+        if not series_id:
+            kept.append(item)
+            continue
+        if item['status'] == Task.Status.DONE or item['date'] < today_iso:
+            kept.append(item)
+            continue
+        key = (item['date'], item['time'] or '', item['id'])
+        current = nearest.get(series_id)
+        if current is None or key < (current['date'], current['time'] or '', current['id']):
+            nearest[series_id] = item
+    kept.extend(nearest.values())
+    kept.sort(key=lambda t: (t['date'], t['time'] is None, t['time'] or '', t['id']))
+    return kept
 
 
 # ---------------------------------------------------------------------------
@@ -236,8 +337,11 @@ def tasks_view(request):
                 raise ApiError('Конец диапазона раньше начала.', status=400)
             if (end - start).days > 800:
                 raise ApiError('Слишком большой диапазон дат.', status=400)
+            expire_missed_series_tasks(now)
+            ensure_series_for_range(request.user, end, now)
             tasks = list(
                 Task.objects.filter(user=request.user, date__gte=start, date__lte=end)
+                .select_related('series', 'series__pack')
             )
             tasks = sort_tasks_for_range(tasks)
             return ok(
@@ -253,8 +357,10 @@ def tasks_view(request):
             raise ApiError('Неизвестный фильтр.', status=400)
         query = (request.GET.get('q') or '').strip()
         query_lower = query.lower()
-        all_tasks = list(Task.objects.filter(user=request.user))
+        expire_missed_series_tasks(now)
+        all_tasks = list(Task.objects.filter(user=request.user).select_related('series', 'series__pack'))
         serialized = [task_to_dict(t, now, profile) for t in all_tasks]
+        serialized = collapse_series_occurrences(serialized, timezone.localdate(now).isoformat())
 
         counts = {
             'upcoming': sum(1 for t in serialized if t['status'] != Task.Status.DONE and t['due_ts'] >= now_ms(now)),
@@ -287,26 +393,53 @@ def tasks_view(request):
     # POST /api/tasks/
     data = parse_json(request)
     cleaned = validate_task_payload(data, partial=False, profile=profile)
-    task = Task(user=request.user, status=Task.Status.PLANNED, **cleaned)
-    initial_schedule(task, now)
-    task.save()
-    return ok({'task': task_to_dict(task, now, profile)}, status=201, now=now)
+    recurrence = cleaned.pop('recurrence', 'none')
+    if recurrence != 'none':
+        _series, task = create_series_task(request.user, cleaned, recurrence, now)
+    else:
+        task = Task(user=request.user, status=Task.Status.PLANNED, **cleaned)
+        initial_schedule(task, now)
+        task.save()
+    task_payload = task_to_dict(task, now, profile) if task is not None else None
+    return ok({'task': task_payload}, status=201, now=now)
 
 
 @api_endpoint('PATCH', 'DELETE')
 def task_detail_view(request, pk: int):
-    task = Task.objects.filter(pk=pk, user=request.user).first()
+    task = Task.objects.filter(pk=pk, user=request.user).select_related('series__pack').first()
     if task is None:
         raise ApiError('Задача не найдена.', status=404)
     profile = get_profile(request.user)
     now = timezone.now()
 
     if request.method == 'DELETE':
-        task.delete()
-        return ok({'deleted': pk}, now=now)
+        scope = request.GET.get('scope', 'single')
+        had_series = scope == 'series' and task.series_id is not None
+        count = delete_task(task, scope)
+        return ok(
+            {'deleted': pk, 'deleted_series': had_series, 'deleted_count': count},
+            now=now,
+        )
 
     data = parse_json(request)
     cleaned = validate_task_payload(data, partial=True, profile=profile)
+    recurrence_in = cleaned.get('recurrence')
+
+    if task.series_id:
+        result, rescheduled = update_series_occurrence(task, cleaned, now)
+        return ok(
+            {
+                'task': task_to_dict(result, now, profile) if result is not None else None,
+                'rescheduled': rescheduled,
+            },
+            now=now,
+        )
+
+    if recurrence_in and recurrence_in != 'none':
+        task, rescheduled = convert_task_to_series(task, cleaned, recurrence_in, now)
+        return ok({'task': task_to_dict(task, now, profile), 'rescheduled': rescheduled}, now=now)
+
+    cleaned.pop('recurrence', None)
     timing_fields = {'date', 'due_time', 'remind_before', 'repeat_interval'}
     reschedule = False
     for field, value in cleaned.items():
@@ -321,7 +454,7 @@ def task_detail_view(request, pk: int):
 
 @api_endpoint('POST')
 def task_status_view(request, pk: int):
-    task = Task.objects.filter(pk=pk, user=request.user).first()
+    task = Task.objects.filter(pk=pk, user=request.user).select_related('series__pack').first()
     if task is None:
         raise ApiError('Задача не найдена.', status=404)
     data = parse_json(request)
@@ -336,7 +469,7 @@ def task_status_view(request, pk: int):
 
 @api_endpoint('POST')
 def task_snooze_view(request, pk: int):
-    task = Task.objects.filter(pk=pk, user=request.user).first()
+    task = Task.objects.filter(pk=pk, user=request.user).select_related('series__pack').first()
     if task is None:
         raise ApiError('Задача не найдена.', status=404)
     data = parse_json(request)
@@ -357,6 +490,113 @@ def task_snooze_view(request, pk: int):
     payload = task_to_dict(task, now, profile)
     payload['snoozed_minutes'] = minutes
     return ok({'task': payload}, now=now)
+
+
+# ---------------------------------------------------------------------------
+# Пачки дел
+# ---------------------------------------------------------------------------
+
+@api_endpoint('GET', 'POST')
+def packs_view(request):
+    profile = get_profile(request.user)
+    now = timezone.now()
+
+    if request.method == 'GET':
+        packs = list(TaskPack.objects.filter(user=request.user))
+        standalone = list(
+            TaskSeries.objects.filter(user=request.user, pack__isnull=True)
+            .select_related('user')
+            .order_by('created_at', 'pk')
+        )
+        return ok(
+            {
+                'packs': [pack_to_dict(pack, now) for pack in packs],
+                'standalone': [standalone_series_to_dict(series, now, profile) for series in standalone],
+            },
+            now=now,
+        )
+
+    data = parse_json(request)
+    cleaned = validate_pack_payload(data, partial=False)
+    pack = create_pack(
+        request.user, cleaned['name'], cleaned['recurrence'], cleaned['start_date'], now
+    )
+    return ok({'pack': pack_to_dict(pack, now)}, status=201, now=now)
+
+
+@api_endpoint('GET', 'PATCH', 'DELETE')
+def pack_detail_view(request, pk: int):
+    pack = TaskPack.objects.filter(pk=pk, user=request.user).first()
+    if pack is None:
+        raise ApiError('Пачка не найдена.', status=404)
+    now = timezone.now()
+
+    if request.method == 'GET':
+        return ok({'pack': pack_to_dict(pack, now)}, now=now)
+
+    if request.method == 'DELETE':
+        series_count = pack.series.count()
+        count = delete_pack(pack)
+        return ok(
+            {'deleted': pk, 'deleted_series': series_count, 'deleted_count': count},
+            now=now,
+        )
+
+    data = parse_json(request)
+    cleaned = validate_pack_payload(data, partial=True)
+    pack, rescheduled = update_pack(
+        pack,
+        name=cleaned.get('name'),
+        recurrence=cleaned.get('recurrence'),
+        start_date=cleaned.get('start_date'),
+        now=now,
+    )
+    return ok({'pack': pack_to_dict(pack, now), 'rescheduled': rescheduled}, now=now)
+
+
+@api_endpoint('POST')
+def pack_items_view(request, pk: int):
+    pack = TaskPack.objects.filter(pk=pk, user=request.user).first()
+    if pack is None:
+        raise ApiError('Пачка не найдена.', status=404)
+    profile = get_profile(request.user)
+    now = timezone.now()
+    data = parse_json(request)
+    cleaned = validate_pack_item_payload(data, partial=False, profile=profile)
+    series = create_pack_item(pack, cleaned, now)
+    item = pack_item_to_dict(series, now)
+    pack_data = pack_to_dict(pack, now)
+    # В ответе отдаём задание из свежей пачки — с ближайшей датой повтора.
+    item = next((i for i in pack_data['items'] if i['id'] == series.pk), item)
+    return ok({'item': item, 'pack': pack_data}, status=201, now=now)
+
+
+@api_endpoint('PATCH', 'DELETE')
+def pack_item_detail_view(request, pk: int):
+    series = TaskSeries.objects.filter(pk=pk, user=request.user, pack__isnull=False).first()
+    if series is None:
+        raise ApiError('Задание пачки не найдено.', status=404)
+    profile = get_profile(request.user)
+    now = timezone.now()
+    pack = series.pack
+
+    if request.method == 'DELETE':
+        series.delete()
+        return ok({'deleted': pk, 'pack': pack_to_dict(pack, now)}, now=now)
+
+    data = parse_json(request)
+    cleaned = validate_pack_item_payload(data, partial=True, profile=profile)
+    series, rescheduled = update_pack_item(series, cleaned, now)
+    pack_data = pack_to_dict(pack, now)
+    item = next((i for i in pack_data['items'] if i['id'] == series.pk), pack_item_to_dict(series, now))
+    return ok(
+        {
+            'item': item,
+            'pack': pack_data,
+            'rescheduled': rescheduled,
+        },
+        now=now,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -471,7 +711,7 @@ def push_action_view(request):
         task_id = int(task_id)
     except (ValueError, TypeError):
         return fail('Некорректная задача.', status=400)
-    task = Task.objects.filter(pk=task_id, user=profile.user).first()
+    task = Task.objects.filter(pk=task_id, user=profile.user).select_related('series__pack').first()
     if task is None:
         return fail('Задача не найдена.', status=404)
 

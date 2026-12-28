@@ -16,6 +16,17 @@
   var THEME_KEY = 'notiific-theme';
   var META_COLORS = { light: '#F5F1E8', dark: '#13110E' };
   var SNOOZE_MINUTES = 10;
+  var RECURRENCE_FALLBACK = [
+    { value: 'none', label: 'Не повторяется' },
+    { value: 'daily', label: 'Каждый день' },
+    { value: 'weekdays', label: 'По будням (Пн–Пт)' },
+    { value: 'weekly', label: 'Каждую неделю' },
+    { value: 'monthly', label: 'Каждый месяц' }
+  ];
+  var WEEKDAYS_DATIVE_FALLBACK = [
+    'понедельникам', 'вторникам', 'средам', 'четвергам',
+    'пятницам', 'субботам', 'воскресеньям'
+  ];
 
   var clockOffset = typeof config.nowTs === 'number' ? config.nowTs - Date.now() : 0;
   var taskMap = new Map();
@@ -244,6 +255,26 @@
     return base + taskId + '/' + (suffix || '');
   }
 
+  function packsUrl(packId, suffix) {
+    var base = (config.urls && config.urls.packs) || '/api/packs/';
+    if (!/\/$/.test(base)) base += '/';
+    if (packId == null) return base;
+    return base + packId + '/' + (suffix || '');
+  }
+
+  function packItemsUrl(itemId) {
+    var base = (config.urls && config.urls.packItems) || '/api/pack-items/';
+    if (!/\/$/.test(base)) base += '/';
+    if (itemId == null) return base;
+    return base + itemId + '/';
+  }
+
+  function packPageUrl(packId) {
+    var base = (config.urls && config.urls.packsPage) || '/packs/';
+    if (!/\/$/.test(base)) base += '/';
+    return base + packId + '/';
+  }
+
   // -------------------------------------------------------------------------
   // Реестр задач
   // -------------------------------------------------------------------------
@@ -262,6 +293,9 @@
   // Отрисовка карточки задачи
   // -------------------------------------------------------------------------
   function statusLineHtml(task, nowMs) {
+    if (task.status === 'missed') {
+      return '<div class="task-status-line is-missed">' + icon('alert') + '<span>Пропущено</span></div>';
+    }
     if (task.status === 'done') {
       var doneText = task.completed_label ? ' · ' + task.completed_label : '';
       return '<div class="task-status-line is-done">' + icon('check') + '<span>Выполнено' + esc(doneText) + '</span></div>';
@@ -321,6 +355,12 @@
     var statusHtml = statusLineHtml(task, nowMs);
 
     var chips = '';
+    if (task.pack_id && task.pack_name) {
+      chips += '<a class="task-chip task-chip--pack" href="' + esc(packPageUrl(task.pack_id)) + '" title="Открыть пачку">' + icon('pack') + '<span>' + esc(task.pack_name) + '</span></a>';
+    }
+    if (task.recurrence && task.recurrence !== 'none') {
+      chips += '<span class="task-chip task-chip--series">' + icon('calendar') + esc(task.recurrence_label || 'Повторяется') + '</span>';
+    }
     if (task.remind_label) chips += '<span class="task-chip">' + icon('bell') + esc(task.remind_label) + '</span>';
     if (task.repeat_label) chips += '<span class="task-chip">' + icon('repeat') + esc(task.repeat_label) + '</span>';
     var metaHtml = chips ? '<div class="task-meta">' + chips + '</div>' : '';
@@ -488,6 +528,83 @@
   }
 
   // -------------------------------------------------------------------------
+  // Диалог выбора действия (например, что удалить у повторяющегося плана)
+  // -------------------------------------------------------------------------
+  var choiceDialog = null;
+  var choiceResolve = null;
+
+  function ensureChoiceDialog() {
+    if (choiceDialog) return choiceDialog;
+    var dlg = document.createElement('dialog');
+    dlg.className = 'modal modal--confirm';
+    dlg.id = 'app-choice';
+    dlg.setAttribute('aria-labelledby', 'app-choice-title');
+    dlg.innerHTML =
+      '<div class="modal-card">' +
+        '<header class="modal-head">' +
+          '<div><p class="eyebrow">Выберите действие</p><h2 id="app-choice-title"></h2></div>' +
+          '<button type="button" class="icon-btn icon-btn--bordered" data-choice-cancel aria-label="Закрыть окно">' + icon('close') + '</button>' +
+        '</header>' +
+        '<p class="confirm-text" id="app-choice-text"></p>' +
+        '<div class="confirm-actions confirm-actions--stack" id="app-choice-actions"></div>' +
+      '</div>';
+    document.body.appendChild(dlg);
+    dlg.addEventListener('click', function (event) {
+      if (event.target === dlg) finishChoice(null);
+      if (event.target.closest('[data-choice-cancel]')) finishChoice(null);
+      var choiceBtn = event.target.closest('[data-choice-value]');
+      if (choiceBtn) finishChoice(choiceBtn.dataset.choiceValue);
+    });
+    dlg.addEventListener('cancel', function (event) {
+      event.preventDefault();
+      finishChoice(null);
+    });
+    choiceDialog = dlg;
+    return dlg;
+  }
+
+  function finishChoice(result) {
+    if (choiceDialog && choiceDialog.open) choiceDialog.close();
+    syncModalLock();
+    var resolve = choiceResolve;
+    choiceResolve = null;
+    if (resolve) resolve(result);
+  }
+
+  function choiceDialogOpen(options) {
+    options = options || {};
+    var dlg = ensureChoiceDialog();
+    if (dlg.open) finishChoice(null);
+    $('#app-choice-title').textContent = options.title || 'Выберите действие';
+    $('#app-choice-text').textContent = options.text || '';
+    var actions = $('#app-choice-actions');
+    actions.innerHTML = '';
+    (options.choices || []).forEach(function (choice) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = choice.btnClass || 'btn btn--soft';
+      btn.dataset.choiceValue = choice.value;
+      btn.textContent = choice.label;
+      actions.appendChild(btn);
+    });
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'btn btn--ghost';
+    cancel.dataset.choiceCancel = '';
+    cancel.textContent = options.cancelLabel || 'Отмена';
+    actions.appendChild(cancel);
+    return new Promise(function (resolve) {
+      if (typeof dlg.showModal !== 'function') {
+        resolve(null);
+        return;
+      }
+      choiceResolve = resolve;
+      dlg.showModal();
+      syncModalLock();
+    });
+  }
+
+  // -------------------------------------------------------------------------
   // Действия с задачей
   // -------------------------------------------------------------------------
   function setCardBusy(card, busy) {
@@ -526,34 +643,101 @@
     }
   }
 
-  async function deleteTaskAction(card, task) {
-    var confirmed = await confirmDialogOpen({
-      title: 'Удалить план?',
-      text: '«' + task.title + '» будет удалён вместе с напоминаниями. Это действие нельзя отменить.',
-      confirmLabel: 'Удалить',
-      danger: true
+  function removeSeriesFromMap(seriesId) {
+    if (!seriesId) return;
+    var ids = [];
+    taskMap.forEach(function (t, id) {
+      if (t && t.series_id === seriesId) ids.push(id);
     });
-    if (!confirmed) return;
-    setCardBusy(card, true);
+    ids.forEach(function (id) { taskMap.delete(id); });
+  }
+
+  async function performTaskDelete(task, opts) {
+    opts = opts || {};
+    var scope = 'single';
+    if (task.series_id) {
+      var choice = await choiceDialogOpen({
+        title: 'Удалить повторяющийся план?',
+        text: '«' + task.title + '» — ' + (task.recurrence_label || 'повторяется').toLowerCase() + '. Что удалить?',
+        choices: [
+          { value: 'single', label: 'Только ' + dateShort(task.date), btnClass: 'btn btn--soft' },
+          { value: 'series', label: 'Все повторения', btnClass: 'btn btn--danger-ghost' }
+        ]
+      });
+      if (!choice) return false;
+      scope = choice;
+    }
     try {
-      await api(tasksUrl(task.id), { method: 'DELETE' });
-      removeTask(task.id);
-      closeAllMenus();
-      toast('План удалён.', 'success');
-      emit('tasks-changed', { task: task, action: 'deleted', source: 'action' });
+      if (scope === 'series') {
+        await api(tasksUrl(task.id) + '?scope=series', { method: 'DELETE' });
+        removeSeriesFromMap(task.series_id);
+        removeTask(task.id);
+        toast('Повторяющийся план удалён.', 'success');
+      } else {
+        await api(tasksUrl(task.id), { method: 'DELETE' });
+        removeTask(task.id);
+        toast(task.series_id ? 'План на этот день удалён.' : 'План удалён.', 'success');
+      }
+      emit('tasks-changed', { task: task, action: 'deleted', source: opts.source || 'action', scope: scope });
+      return true;
     } catch (err) {
       toast(err.message, 'error');
-      setCardBusy(card, false);
-      if (err.status === 404) emit('tasks-changed', { task: null, action: 'refresh', source: 'action' });
+      if (err.status === 404) emit('tasks-changed', { task: null, action: 'refresh', source: opts.source || 'action' });
+      return false;
     }
+  }
+
+  async function deleteTaskAction(card, task) {
+    if (!task.series_id) {
+      var confirmed = await confirmDialogOpen({
+        title: 'Удалить план?',
+        text: '«' + task.title + '» будет удалён вместе с напоминаниями. Это действие нельзя отменить.',
+        confirmLabel: 'Удалить',
+        danger: true
+      });
+      if (!confirmed) return;
+    }
+    if (card) setCardBusy(card, true);
+    var deleted = await performTaskDelete(task, { source: 'action' });
+    if (deleted) {
+      closeAllMenus();
+      return;
+    }
+    if (card && document.body.contains(card)) setCardBusy(card, false);
   }
 
   // -------------------------------------------------------------------------
   // Модальное окно задачи
   // -------------------------------------------------------------------------
   var modal = null;
-  var modalState = { mode: 'create', task: null, priority: 'normal', submitting: false };
+  var modalState = { mode: 'create', task: null, context: null, priority: 'normal', submitting: false };
   var modalReady = false;
+
+  function setModalLayout(isPackItem) {
+    if (!modal) return;
+    var dateField = $('#task-date-field', modal);
+    var recurrenceField = $('#task-recurrence-field', modal);
+    var row = $('#task-datetime-row', modal);
+    if (dateField) dateField.hidden = !!isPackItem;
+    if (recurrenceField) recurrenceField.hidden = !!isPackItem;
+    if (row) row.classList.toggle('is-single', !!isPackItem);
+  }
+
+  function focusModalTitle() {
+    // На сенсорных устройствах не фокусируем поле программно: иначе iOS/Android
+    // сами поднимают клавиатуру и прокручивают экран ещё до того, как пользователь
+    // коснулся поля. На компьютере фокус в заголовке удобен — оставляем.
+    var coarsePointer = false;
+    try { coarsePointer = window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
+    if (coarsePointer) return;
+    setTimeout(function () {
+      if (!modal || !modal.open) return;
+      var titleInput = $('#task-title');
+      if (!titleInput) return;
+      try { titleInput.focus({ preventScroll: true }); } catch (e) { titleInput.focus(); }
+      try { titleInput.setSelectionRange(titleInput.value.length, titleInput.value.length); } catch (e) {}
+    }, 40);
+  }
 
   function fieldErrorEl(key) {
     if (!modal) return null;
@@ -569,7 +753,8 @@
 
   var FIELD_FOCUS = {
     title: '#task-title', notes: '#task-notes', date: '#task-date', time: '#task-time',
-    remind_before: '#task-remind', repeat_interval: '#task-repeat', priority: '#task-priority button'
+    remind_before: '#task-remind', repeat_interval: '#task-repeat', priority: '#task-priority button',
+    recurrence: '#task-recurrence'
   };
 
   function showModalErrors(err, fallbackMessage) {
@@ -599,24 +784,32 @@
     }
   }
 
+  function sameOptionValue(a, b) {
+    var na = Number(a);
+    var nb = Number(b);
+    if (!isNaN(na) && !isNaN(nb)) return na === nb;
+    return String(a) === String(b);
+  }
+
   function fillSelect(select, presets, value, fallbackLabel) {
     if (!select) return;
     select.innerHTML = '';
     var found = false;
+    var valueStr = value == null ? '' : String(value);
     (presets || []).forEach(function (preset) {
       var option = document.createElement('option');
       option.value = String(preset.value);
       option.textContent = preset.label;
-      if (Number(preset.value) === Number(value)) found = true;
+      if (sameOptionValue(preset.value, valueStr)) found = true;
       select.appendChild(option);
     });
-    if (!found) {
+    if (!found && valueStr) {
       var extra = document.createElement('option');
-      extra.value = String(value);
-      extra.textContent = fallbackLabel || String(value);
+      extra.value = valueStr;
+      extra.textContent = fallbackLabel || valueStr;
       select.appendChild(extra);
     }
-    select.value = String(value);
+    select.value = valueStr;
   }
 
   function setPriority(value) {
@@ -655,6 +848,89 @@
     });
   }
 
+  function recurrenceOptions(includeNone) {
+    var presets = config.defaults && config.defaults.recurrencePresets;
+    var list = (presets && presets.length) ? presets : RECURRENCE_FALLBACK;
+    if (includeNone === false) {
+      list = list.filter(function (preset) { return preset.value !== 'none'; });
+    }
+    return list;
+  }
+
+  function nextWeekdayIso(iso) {
+    var idx = weekdayIndex(iso);
+    if (idx === 5) return addDays(iso, 2);
+    if (idx === 6) return addDays(iso, 1);
+    return iso;
+  }
+
+  function describeRecurrence(recurrence, dateIso, subject) {
+    if (!recurrence || recurrence === 'none') return '';
+    var dateValue = dateIso || config.today || toISO(new Date());
+    var who = subject || 'План';
+    var short = dateShort(dateValue);
+    if (recurrence === 'daily') {
+      return who + ' будет повторяться каждый день начиная с ' + short + '.';
+    }
+    if (recurrence === 'weekdays') {
+      var text = who + ' будет повторяться по будням (Пн–Пт) начиная с ' + short + '.';
+      if (weekdayIndex(dateValue) >= 5) {
+        text += ' Первый повтор — в понедельник, ' + dateShort(nextWeekdayIso(dateValue)) + '.';
+      }
+      return text;
+    }
+    if (recurrence === 'weekly') {
+      var dative = (config.locale && config.locale.weekdaysDative) || WEEKDAYS_DATIVE_FALLBACK;
+      return who + ' будет повторяться каждую неделю по ' + (dative[weekdayIndex(dateValue)] || '') + ' начиная с ' + short + '.';
+    }
+    if (recurrence === 'monthly') {
+      var dayNum = parseISO(dateValue).getDate();
+      var monthly = who + ' будет повторяться каждый месяц ' + dayNum + '-го числа начиная с ' + short + '.';
+      if (dayNum > 28) {
+        monthly += ' В коротких месяцах — в последний день.';
+      }
+      return monthly;
+    }
+    return '';
+  }
+
+  function updateRecurrenceHint() {
+    var select = $('#task-recurrence');
+    var dateInput = $('#task-date');
+    var hint = $('#task-recurrence-hint');
+    var seriesNote = $('#task-series-note');
+    if (modalState.mode === 'pack-item') {
+      if (hint) hint.hidden = true;
+      if (seriesNote) seriesNote.hidden = true;
+      return;
+    }
+    if (!select || !hint) return;
+    var recurrence = select.value || 'none';
+    var dateValue = (dateInput && dateInput.value) || config.today || toISO(new Date());
+    var text = describeRecurrence(recurrence, dateValue, 'План');
+    hint.textContent = text;
+    hint.hidden = !text;
+    if (seriesNote) {
+      var task = modalState.task;
+      var isSeries = modalState.mode === 'edit' && task && task.series_id;
+      var isPackSeries = isSeries && task.pack_id;
+      var showNote = false;
+      var noteText = 'Изменения применятся ко всем повторениям этого плана. Чтобы остановить повторы, выберите «Не повторяется».';
+      if (isPackSeries) {
+        showNote = true;
+        if (recurrence !== 'none') {
+          noteText = 'Повторение и первый день — общие для всей пачки: их изменение пересчитает расписание всех её заданий. Остальные поля изменятся только у этого задания. Чтобы убрать это задание из пачки, выберите «Не повторяется».';
+        } else {
+          noteText = 'Если выбрать «Не повторяется», это задание перестанет повторяться и выйдет из пачки. Остальные задания пачки не изменятся.';
+        }
+      } else if (isSeries && recurrence !== 'none') {
+        showNote = true;
+      }
+      seriesNote.textContent = noteText;
+      seriesNote.hidden = !showNote;
+    }
+  }
+
   function initTaskModal() {
     modal = document.getElementById('task-modal');
     if (!modal || modalReady) return;
@@ -668,6 +944,7 @@
       if (preset) {
         $('#task-date').value = addDays(config.today || toISO(new Date()), Number(preset.dataset.datePreset));
         updateDateChips();
+        updateRecurrenceHint();
         return;
       }
       var prioBtn = event.target.closest('#task-priority button');
@@ -678,29 +955,23 @@
         return;
       }
       if (event.target.closest('#task-delete')) {
+        if (modalState.mode === 'pack-item' && modalState.context && modalState.context.item) {
+          askAndDeletePackItem(modalState.context);
+          return;
+        }
         var task = modalState.task;
         if (!task) return;
-        confirmDialogOpen({
-          title: 'Удалить план?',
-          text: '«' + task.title + '» будет удалён вместе с напоминаниями. Это действие нельзя отменить.',
-          confirmLabel: 'Удалить',
-          danger: true
-        }).then(async function (ok) {
-          if (!ok) return;
-          try {
-            await api(tasksUrl(task.id), { method: 'DELETE' });
-            removeTask(task.id);
-            modal.close();
-            toast('План удалён.', 'success');
-            emit('tasks-changed', { task: task, action: 'deleted', source: 'modal' });
-          } catch (err) {
-            toast(err.message, 'error');
-          }
-        });
+        askAndDeleteModalTask(task);
       }
     });
 
-    $('#task-date', modal).addEventListener('input', updateDateChips);
+    function onDateChanged() {
+      updateDateChips();
+      updateRecurrenceHint();
+    }
+    $('#task-date', modal).addEventListener('input', onDateChanged);
+    $('#task-date', modal).addEventListener('change', onDateChanged);
+    $('#task-recurrence', modal).addEventListener('change', updateRecurrenceHint);
     $('#task-time', modal).addEventListener('input', updateTimeHint);
     $('#task-time', modal).addEventListener('change', updateTimeHint);
 
@@ -719,20 +990,62 @@
 
       var title = $('#task-title').value.trim();
       var notes = $('#task-notes').value.trim();
-      var dateValue = $('#task-date').value;
       var timeValue = $('#task-time').value;
       var remindValue = Number($('#task-remind').value);
       var repeatValue = Number($('#task-repeat').value);
+      var submitBtn = $('#task-submit');
 
       if (!title) {
         showModalErrors({ errors: { title: 'Введите название задачи.' }, message: '' });
         return;
       }
+
+      if (modalState.mode === 'pack-item' && modalState.context) {
+        var itemCtx = modalState.context;
+        var itemPayload = {
+          title: title,
+          notes: notes,
+          time: timeValue || null,
+          priority: modalState.priority || 'normal',
+          remind_before: remindValue,
+          repeat_interval: repeatValue
+        };
+        modalState.submitting = true;
+        submitBtn.disabled = true;
+        submitBtn.textContent = itemCtx.item ? 'Сохраняем…' : 'Добавляем…';
+        try {
+          var itemData;
+          if (itemCtx.item) {
+            itemData = await api(packItemsUrl(itemCtx.item.id), { method: 'PATCH', body: itemPayload });
+            toast('Задание пачки сохранено.', 'success');
+          } else {
+            itemData = await api(packsUrl(itemCtx.packId, 'items/'), { method: 'POST', body: itemPayload });
+            toast('Задание добавлено в пачку.', 'success');
+          }
+          modal.close();
+          emit('packs-changed', {
+            action: itemCtx.item ? 'item-updated' : 'item-created',
+            packId: itemCtx.packId,
+            pack: itemData.pack || null,
+            item: itemData.item || null
+          });
+          emit('tasks-changed', { task: null, action: 'refresh', source: 'pack-item' });
+        } catch (err) {
+          showModalErrors(err);
+          modalState.submitting = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = itemCtx.item ? 'Сохранить' : 'Добавить задание';
+        }
+        return;
+      }
+
+      var dateValue = $('#task-date').value;
       if (!dateValue) {
         showModalErrors({ errors: { date: 'Укажите дату.' }, message: '' });
         return;
       }
 
+      var recurrenceValue = $('#task-recurrence') ? $('#task-recurrence').value : 'none';
       var payload = {
         title: title,
         notes: notes,
@@ -740,10 +1053,10 @@
         time: timeValue || null,
         priority: modalState.priority || 'normal',
         remind_before: remindValue,
-        repeat_interval: repeatValue
+        repeat_interval: repeatValue,
+        recurrence: recurrenceValue || 'none'
       };
 
-      var submitBtn = $('#task-submit');
       modalState.submitting = true;
       submitBtn.disabled = true;
       submitBtn.textContent = 'Сохраняем…';
@@ -753,16 +1066,21 @@
         var data;
         if (isEdit) {
           data = await api(tasksUrl(modalState.task.id), { method: 'PATCH', body: payload });
-          upsertTask(data.task);
+          var updated = data.task || null;
+          if (updated) upsertTask(updated);
           modal.close();
           toast('Изменения сохранены.', 'success');
-          emit('tasks-changed', { task: data.task, action: 'updated', source: 'modal', rescheduled: data.rescheduled });
+          emit('tasks-changed', { task: updated, action: 'updated', source: 'modal', rescheduled: data.rescheduled });
         } else {
           data = await api((config.urls && config.urls.tasks) || '/api/tasks/', { method: 'POST', body: payload });
-          upsertTask(data.task);
+          var created = data.task || null;
+          if (created) upsertTask(created);
           modal.close();
-          toast('План добавлен.', 'success');
-          emit('tasks-changed', { task: data.task, action: 'created', source: 'modal' });
+          toast(created ? 'План добавлен.' : 'Повторяющийся план создан.', 'success');
+          if (created && created.recurrence && created.recurrence !== 'none' && created.date !== dateValue) {
+            toast('Первый повтор — ' + dateShort(created.date) + '.', 'info');
+          }
+          emit('tasks-changed', { task: created, action: 'created', source: 'modal' });
         }
       } catch (err) {
         showModalErrors(err);
@@ -773,37 +1091,90 @@
     });
   }
 
+  function askAndDeleteModalTask(task) {
+    if (!task.series_id) {
+      confirmDialogOpen({
+        title: 'Удалить план?',
+        text: '«' + task.title + '» будет удалён вместе с напоминаниями. Это действие нельзя отменить.',
+        confirmLabel: 'Удалить',
+        danger: true
+      }).then(function (ok) {
+        if (!ok) return;
+        performTaskDelete(task, { source: 'modal' }).then(function (deleted) {
+          if (deleted && modal && modal.open) modal.close();
+        });
+      });
+      return;
+    }
+    performTaskDelete(task, { source: 'modal' }).then(function (deleted) {
+      if (deleted && modal && modal.open) modal.close();
+    });
+  }
+
+  function askAndDeletePackItem(ctx) {
+    var item = ctx.item;
+    confirmDialogOpen({
+      title: 'Удалить задание из пачки?',
+      text: '«' + item.title + '» больше не будет появляться в пачке «' + (ctx.packName || '') + '». Уже созданные напоминания этого задания тоже удалятся.',
+      confirmLabel: 'Удалить',
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      api(packItemsUrl(item.id), { method: 'DELETE' }).then(function (data) {
+        if (modal && modal.open) modal.close();
+        toast('Задание удалено из пачки.', 'success');
+        emit('packs-changed', { action: 'item-deleted', packId: ctx.packId, pack: data.pack || null, item: item });
+        emit('tasks-changed', { task: null, action: 'refresh', source: 'pack-item' });
+      }).catch(function (err) {
+        toast(err.message, 'error');
+      });
+    });
+  }
+
   function openTaskModal(options) {
     options = options || {};
     initTaskModal();
     if (!modal) return;
     if (modal.open) modal.close();
     clearModalErrors();
+    setModalLayout(false);
 
     var task = options.task || null;
     var defaults = config.defaults || {};
     var today = config.today || toISO(new Date());
+    modalState.context = null;
 
     if (task) {
       modalState.mode = 'edit';
       modalState.task = task;
-      $('#task-modal-eyebrow').textContent = 'Редактирование';
-      $('#task-modal-title').textContent = 'Редактировать план';
+      var isSeries = !!task.series_id;
+      var isPackSeries = !!(task.pack_id && task.pack_name);
+      if (isPackSeries) {
+        $('#task-modal-eyebrow').textContent = 'Пачка «' + task.pack_name + '»';
+        $('#task-modal-title').textContent = 'Редактировать задание';
+        $('#task-date-label').textContent = 'Первый день пачки';
+      } else {
+        $('#task-modal-eyebrow').textContent = isSeries ? 'Повторяющийся план' : 'Редактирование';
+        $('#task-modal-title').textContent = 'Редактировать план';
+        $('#task-date-label').textContent = isSeries ? 'Первый день' : 'Дата';
+      }
       $('#task-submit').textContent = 'Сохранить';
       $('#task-delete').hidden = false;
       $('#task-id').value = task.id;
       $('#task-title').value = task.title || '';
       $('#task-notes').value = task.notes || '';
-      $('#task-date').value = task.date || today;
+      $('#task-date').value = task.series_start || task.date || today;
       $('#task-time').value = task.time || '';
       fillSelect($('#task-remind'), defaults.remindPresets, task.remind_before, task.remind_label);
       fillSelect($('#task-repeat'), defaults.repeatPresets, task.repeat_interval, task.repeat_label);
+      fillSelect($('#task-recurrence'), recurrenceOptions(), task.recurrence || 'none', task.recurrence_label);
       setPriority(task.priority || 'normal');
     } else {
       modalState.mode = 'create';
       modalState.task = null;
       $('#task-modal-eyebrow').textContent = 'Новый план';
       $('#task-modal-title').textContent = 'Что нужно сделать?';
+      $('#task-date-label').textContent = 'Дата';
       $('#task-submit').textContent = 'Добавить план';
       $('#task-delete').hidden = true;
       $('#task-id').value = '';
@@ -813,28 +1184,68 @@
       $('#task-time').value = options.time || '';
       fillSelect($('#task-remind'), defaults.remindPresets, defaults.remindBefore != null ? defaults.remindBefore : 15, 'За 15 минут');
       fillSelect($('#task-repeat'), defaults.repeatPresets, defaults.repeatInterval != null ? defaults.repeatInterval : 10, 'Каждые 10 минут');
+      fillSelect($('#task-recurrence'), recurrenceOptions(), 'none');
       setPriority('normal');
     }
 
     updateTimeHint();
     updateDateChips();
+    updateRecurrenceHint();
     if (typeof modal.showModal === 'function') modal.showModal();
     else modal.setAttribute('open', 'open');
     syncModalLock();
-    // На сенсорных устройствах не фокусируем поле программно: иначе iOS/Android
-    // сами поднимают клавиатуру и прокручивают экран ещё до того, как пользователь
-    // коснулся поля. На компьютере фокус в заголовке удобен — оставляем.
-    var coarsePointer = false;
-    try { coarsePointer = window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
-    if (!coarsePointer) {
-      setTimeout(function () {
-        if (!modal.open) return;
-        var titleInput = $('#task-title');
-        if (!titleInput) return;
-        try { titleInput.focus({ preventScroll: true }); } catch (e) { titleInput.focus(); }
-        try { titleInput.setSelectionRange(titleInput.value.length, titleInput.value.length); } catch (e) {}
-      }, 40);
+    focusModalTitle();
+  }
+
+  function openPackItemModal(options) {
+    options = options || {};
+    var pack = options.pack || null;
+    var item = options.item || null;
+    var packId = pack ? pack.id : options.packId;
+    var packName = pack ? (pack.name || '') : (options.packName || '');
+    if (packId == null) return;
+    initTaskModal();
+    if (!modal) return;
+    if (modal.open) modal.close();
+    clearModalErrors();
+
+    var defaults = config.defaults || {};
+    var today = config.today || toISO(new Date());
+
+    modalState.mode = 'pack-item';
+    modalState.task = null;
+    modalState.context = { type: 'pack-item', packId: packId, packName: packName, item: item };
+
+    setModalLayout(true);
+    $('#task-modal-eyebrow').textContent = packName ? 'Пачка «' + packName + '»' : 'Задание пачки';
+    $('#task-modal-title').textContent = item ? 'Редактировать задание' : 'Новое задание в пачке';
+    $('#task-date-label').textContent = 'Дата';
+    $('#task-submit').textContent = item ? 'Сохранить' : 'Добавить задание';
+    $('#task-delete').hidden = !item;
+    $('#task-id').value = item ? item.id : '';
+    $('#task-title').value = item ? (item.title || '') : (options.title || '');
+    $('#task-notes').value = item ? (item.notes || '') : '';
+    $('#task-date').value = today;
+    $('#task-time').value = item ? (item.time || '') : (options.time || '');
+    if (item) {
+      fillSelect($('#task-remind'), defaults.remindPresets, item.remind_before, item.remind_label);
+      fillSelect($('#task-repeat'), defaults.repeatPresets, item.repeat_interval, item.repeat_label);
+      fillSelect($('#task-recurrence'), recurrenceOptions(false), item.recurrence || 'daily', item.recurrence_label);
+      setPriority(item.priority || 'normal');
+    } else {
+      fillSelect($('#task-remind'), defaults.remindPresets, defaults.remindBefore != null ? defaults.remindBefore : 15, 'За 15 минут');
+      fillSelect($('#task-repeat'), defaults.repeatPresets, defaults.repeatInterval != null ? defaults.repeatInterval : 10, 'Каждые 10 минут');
+      fillSelect($('#task-recurrence'), recurrenceOptions(false), 'daily');
+      setPriority('normal');
     }
+
+    updateTimeHint();
+    updateDateChips();
+    updateRecurrenceHint();
+    if (typeof modal.showModal === 'function') modal.showModal();
+    else modal.setAttribute('open', 'open');
+    syncModalLock();
+    focusModalTitle();
   }
 
   // -------------------------------------------------------------------------
@@ -1458,6 +1869,12 @@
     on: on,
     emit: emit,
     tasksUrl: tasksUrl,
+    packsUrl: packsUrl,
+    packItemsUrl: packItemsUrl,
+    packPageUrl: packPageUrl,
+    recurrenceOptions: recurrenceOptions,
+    describeRecurrence: describeRecurrence,
+    fillSelect: fillSelect,
     tasks: {
       upsert: upsertTask,
       remove: removeTask,
@@ -1467,7 +1884,9 @@
     },
     renderTaskCard: renderTaskCard,
     openTaskModal: openTaskModal,
+    openPackItemModal: openPackItemModal,
     confirm: confirmDialogOpen,
+    choice: choiceDialogOpen,
     push: {
       enable: enablePush,
       disable: disablePush,

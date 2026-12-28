@@ -1,14 +1,28 @@
 from django.contrib import admin
 
-from .models import NotificationLog, Profile, PushSubscription, Task
+from .models import NotificationLog, Profile, PushSubscription, Task, TaskPack, TaskSeries
 
 
 @admin.register(Task)
 class TaskAdmin(admin.ModelAdmin):
-    list_display = ('title', 'user', 'date', 'due_time', 'status', 'priority', 'next_notify_at', 'notify_stage')
+    list_display = ('title', 'user', 'date', 'due_time', 'status', 'priority', 'series', 'next_notify_at', 'notify_stage')
     list_filter = ('status', 'priority', 'date')
     search_fields = ('title', 'notes', 'user__username')
     autocomplete_fields = ()
+
+
+@admin.register(TaskSeries)
+class TaskSeriesAdmin(admin.ModelAdmin):
+    list_display = ('title', 'user', 'pack', 'recurrence', 'start_date', 'due_time', 'generated_until')
+    list_filter = ('recurrence', 'priority')
+    search_fields = ('title', 'user__username')
+
+
+@admin.register(TaskPack)
+class TaskPackAdmin(admin.ModelAdmin):
+    list_display = ('name', 'user', 'recurrence', 'start_date', 'created_at')
+    list_filter = ('recurrence',)
+    search_fields = ('name', 'user__username')
 
 
 @admin.register(Profile)

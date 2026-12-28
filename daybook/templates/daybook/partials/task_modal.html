@@ -25,9 +25,9 @@
         <p class="field-error" data-error-for="notes" hidden></p>
       </div>
 
-      <div class="field-row">
-        <div class="field">
-          <label for="task-date">Дата</label>
+      <div class="field-row" id="task-datetime-row">
+        <div class="field" id="task-date-field">
+          <label for="task-date" id="task-date-label">Дата</label>
           <input type="date" id="task-date" class="field-input" required>
           <div class="quick-chips" id="task-date-chips">
             <button type="button" class="chip chip--sm" data-date-preset="0">Сегодня</button>
@@ -45,6 +45,14 @@
           <p class="field-hint" id="task-time-hint"></p>
           <p class="field-error" data-error-for="time" hidden></p>
         </div>
+      </div>
+
+      <div class="field" id="task-recurrence-field">
+        <label for="task-recurrence">Повторение</label>
+        <select id="task-recurrence" class="field-input"></select>
+        <p class="field-hint" id="task-recurrence-hint" hidden></p>
+        <p class="field-hint" id="task-series-note" hidden>Изменения применятся ко всем повторениям этого плана. Чтобы остановить повторы, выберите «Не повторяется».</p>
+        <p class="field-error" data-error-for="recurrence" hidden></p>
       </div>
 
       <div class="field-row">

@@ -32,6 +32,7 @@ class Task(models.Model):
         PLANNED = 'planned', 'Запланировано'
         IN_PROGRESS = 'in_progress', 'В работе'
         DONE = 'done', 'Выполнено'
+        MISSED = 'missed', 'Пропущено'
 
     class Priority(models.TextChoices):
         LOW = 'low', 'Низкий'
@@ -46,6 +47,9 @@ class Task(models.Model):
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='tasks'
+    )
+    series = models.ForeignKey(
+        'TaskSeries', on_delete=models.CASCADE, related_name='occurrences', null=True, blank=True
     )
     title = models.CharField('Название', max_length=200)
     notes = models.TextField('Заметка', blank=True)
@@ -79,9 +83,71 @@ class Task(models.Model):
             models.Index(fields=['user', 'date'], name='task_user_date_idx'),
             models.Index(fields=['status', 'next_notify_at'], name='task_due_notify_idx'),
         ]
+        constraints = [
+            models.UniqueConstraint(fields=['series', 'date'], name='task_series_date_uniq'),
+        ]
 
     def __str__(self):
         return f'{self.date} {self.title}'
+
+
+class TaskSeries(models.Model):
+    """Повторяющийся план: шаблон, из которого создаются задачи на каждый подходящий день."""
+
+    class Recurrence(models.TextChoices):
+        DAILY = 'daily', 'Каждый день'
+        WEEKDAYS = 'weekdays', 'По будням (Пн–Пт)'
+        WEEKLY = 'weekly', 'Каждую неделю'
+        MONTHLY = 'monthly', 'Каждый месяц'
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='task_series'
+    )
+    pack = models.ForeignKey(
+        'TaskPack', on_delete=models.CASCADE, related_name='series', null=True, blank=True
+    )
+    title = models.CharField('Название', max_length=200)
+    notes = models.TextField('Заметка', blank=True)
+    due_time = models.TimeField('Время', null=True, blank=True)
+    priority = models.CharField(
+        'Приоритет', max_length=10, choices=Task.Priority.choices, default=Task.Priority.NORMAL
+    )
+    remind_before = models.PositiveIntegerField('Напомнить заранее, мин', default=15)
+    repeat_interval = models.PositiveIntegerField('Повторять каждые, мин', default=10)
+    recurrence = models.CharField('Повторение', max_length=10, choices=Recurrence.choices)
+    start_date = models.DateField('Первый день')
+    generated_until = models.DateField('Вхождения созданы по', null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['start_date', 'created_at']
+        indexes = [models.Index(fields=['user'], name='series_user_idx')]
+
+    def __str__(self):
+        return f'{self.title} ({self.get_recurrence_display()})'
+
+
+class TaskPack(models.Model):
+    """Пачка повторяющихся дел: именованный список заданий с общим расписанием повтора."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='task_packs'
+    )
+    name = models.CharField('Название', max_length=120)
+    recurrence = models.CharField(
+        'Повторение', max_length=10, choices=TaskSeries.Recurrence.choices
+    )
+    start_date = models.DateField('Первый день')
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['created_at', 'pk']
+        indexes = [models.Index(fields=['user'], name='pack_user_idx')]
+
+    def __str__(self):
+        return f'{self.name} ({self.get_recurrence_display()})'
 
 
 class PushSubscription(models.Model):

@@ -107,6 +107,7 @@
     var dots = [];
     if (list.some(function (t) { return t.status === 'in_progress'; })) dots.push('week-day-dot week-day-dot--teal');
     if (list.some(function (t) { return t.status === 'planned'; })) dots.push('week-day-dot');
+    if (list.some(function (t) { return t.status === 'missed'; })) dots.push('week-day-dot week-day-dot--missed');
     if (list.some(function (t) { return t.status === 'done'; })) dots.push('week-day-dot week-day-dot--done');
     if (!dots.length) dots.push('week-day-dot');
     return dots.slice(0, 3).map(function (c) { return '<span class="' + c + '"></span>'; }).join('');
@@ -245,10 +246,12 @@
     }
     var inProgress = tasks.filter(function (t) { return t.status === 'in_progress'; });
     var planned = tasks.filter(function (t) { return t.status === 'planned'; });
+    var missed = tasks.filter(function (t) { return t.status === 'missed'; });
     var done = tasks.filter(function (t) { return t.status === 'done'; });
 
     var html = groupHtml('В работе', 'in_progress', inProgress, nowMs) +
       groupHtml('Запланировано', 'planned', planned, nowMs) +
+      groupHtml('Пропущено', 'missed', missed, nowMs) +
       groupHtml('Выполнено', 'done', done, nowMs);
     els.tasksArea.innerHTML = html;
 
@@ -271,7 +274,8 @@
     var done = tasks.filter(function (t) { return t.status === 'done'; }).length;
     var inProgress = tasks.filter(function (t) { return t.status === 'in_progress'; }).length;
     var planned = tasks.filter(function (t) { return t.status === 'planned'; }).length;
-    var remaining = total - done;
+    var missed = tasks.filter(function (t) { return t.status === 'missed'; }).length;
+    var remaining = total - done - missed;
     var percent = total ? Math.round((done / total) * 100) : 0;
 
     if (els.ring) {
@@ -289,12 +293,16 @@
     } else if (done === total) {
       els.summaryTitle.textContent = 'Всё готово!';
       els.summarySub.textContent = 'Все планы на этот день выполнены. Можно отдыхать.';
+    } else if (remaining === 0) {
+      els.summaryTitle.textContent = 'Планы на день закрыты';
+      els.summarySub.textContent = 'Выполнено: ' + done + ' · пропущено: ' + missed + '.';
     } else {
+      var tail = missed > 0 ? ' · ' + missed + ' пропущено' : '';
       els.summaryTitle.textContent = 'Осталось ' + remaining + ' ' + plural(remaining, 'план', 'плана', 'планов');
       if (inProgress > 0) {
-        els.summarySub.textContent = inProgress + ' в работе · ' + done + ' выполнено';
+        els.summarySub.textContent = inProgress + ' в работе · ' + done + ' выполнено' + tail;
       } else if (done > 0) {
-        els.summarySub.textContent = done + ' выполнено · нажмите «Начинаю», когда приступите к делу.';
+        els.summarySub.textContent = done + ' выполнено' + tail + '. Нажмите «Начинаю», когда приступите к делу.';
       } else {
         els.summarySub.textContent = 'Нажмите «Начинаю», когда приступите к делу, — повторы остановятся.';
       }

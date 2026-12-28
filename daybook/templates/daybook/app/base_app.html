@@ -51,6 +51,9 @@
         <a class="side-link {% if active_nav == 'all' %}is-active{% endif %}" href="{% url 'all_tasks' %}">
           <svg class="icon"><use href="#i-list"></use></svg><span>Все планы</span>
         </a>
+        <a class="side-link {% if active_nav == 'packs' %}is-active{% endif %}" href="{% url 'packs' %}">
+          <svg class="icon"><use href="#i-pack"></use></svg><span>Пачки</span>
+        </a>
         <a class="side-link {% if active_nav == 'settings' %}is-active{% endif %}" href="{% url 'settings' %}">
           <svg class="icon"><use href="#i-sliders"></use></svg><span>Настройки</span>
         </a>
@@ -123,6 +126,9 @@
         </a>
         <a class="bottom-link {% if active_nav == 'all' %}is-active{% endif %}" href="{% url 'all_tasks' %}">
           <svg class="icon"><use href="#i-list"></use></svg><span>Планы</span>
+        </a>
+        <a class="bottom-link {% if active_nav == 'packs' %}is-active{% endif %}" href="{% url 'packs' %}">
+          <svg class="icon"><use href="#i-pack"></use></svg><span>Пачки</span>
         </a>
         <a class="bottom-link {% if active_nav == 'settings' %}is-active{% endif %}" href="{% url 'settings' %}">
           <svg class="icon"><use href="#i-sliders"></use></svg><span>Настройки</span>

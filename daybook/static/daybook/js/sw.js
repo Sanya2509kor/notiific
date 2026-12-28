@@ -4,7 +4,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'notiific-';
-const CACHE_NAME = 'notiific-v5';
+const CACHE_NAME = 'notiific-v7';
 const OFFLINE_URL = '/offline/';
 const ICON_192 = '/static/daybook/icons/icon-192.png';
 
@@ -18,6 +18,8 @@ const PRECACHE_ASSETS = [
   '/static/daybook/js/day.js',
   '/static/daybook/js/calendar.js',
   '/static/daybook/js/plans.js',
+  '/static/daybook/js/packs.js',
+  '/static/daybook/js/pack.js',
   '/static/daybook/js/settings.js',
   '/static/daybook/fonts/manrope-cyrillic.woff2',
   '/static/daybook/fonts/manrope-latin.woff2',

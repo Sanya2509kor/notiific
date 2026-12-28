@@ -1,0 +1,28 @@
+{% extends 'daybook/app/base_app.html' %}
+{% load static %}
+
+{% block app_content %}
+<div class="packs-page" id="packs-page">
+  <header class="page-head">
+    <div>
+      <p class="eyebrow">Повторяющиеся списки дел</p>
+      <h1 class="page-title">Мои пачки</h1>
+    </div>
+    <button type="button" class="btn btn--primary" data-new-pack>
+      <svg class="icon"><use href="#i-plus"></use></svg> Новая пачка
+    </button>
+  </header>
+
+  <p class="page-lead">Соберите дела в пачку — например, «Утренняя рутина» или «Планы на работу». В выбранном ритме задания из неё будут появляться в ежедневнике и присылать напоминания.</p>
+
+  <div class="plans-area" id="packs-area" aria-live="polite">
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card skeleton-card--short"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% include 'daybook/partials/pack_modal.html' %}
+<script src="{% static 'daybook/js/packs.js' %}" defer></script>
+{% endblock %}

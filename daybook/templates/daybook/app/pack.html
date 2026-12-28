@@ -1,0 +1,48 @@
+{% extends 'daybook/app/base_app.html' %}
+{% load static %}
+
+{% block app_content %}
+<div class="pack-page" id="pack-page">
+  <a class="back-link" href="{% url 'packs' %}">
+    <svg class="icon"><use href="#i-chevron-left"></use></svg> Все пачки
+  </a>
+
+  <header class="pack-head">
+    <div class="pack-head-top">
+      <div>
+        <p class="eyebrow">Пачка дел</p>
+        <h1 class="pack-title" id="pack-title">{{ pack.name }}</h1>
+        <div class="pack-meta" id="pack-meta"></div>
+        <p class="pack-hint" id="pack-hint"></p>
+      </div>
+      <div class="pack-head-actions">
+        <button type="button" class="btn btn--soft" id="pack-edit">
+          <svg class="icon"><use href="#i-edit"></use></svg> Изменить пачку
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <form class="quick-add" id="pack-quick-add" autocomplete="off">
+    <span class="quick-add-icon" aria-hidden="true"><svg class="icon"><use href="#i-plus"></use></svg></span>
+    <input class="quick-add-input" id="pack-quick-input" type="text" maxlength="200" placeholder="Что добавить в пачку?" aria-label="Название нового задания">
+    <label class="quick-add-time-wrap" title="Время — необязательно">
+      <svg class="icon"><use href="#i-clock"></use></svg>
+      <input class="quick-add-time" id="pack-quick-time" type="time" aria-label="Время (необязательно)">
+    </label>
+    <button class="btn btn--primary quick-add-submit" type="submit">Добавить</button>
+    <button class="btn btn--ghost quick-add-more" id="pack-quick-more" type="button" title="Подробные настройки">Ещё</button>
+  </form>
+
+  <div class="pack-items-area" id="pack-items" aria-live="polite">
+    <div class="skeleton-card"></div>
+    <div class="skeleton-card skeleton-card--short"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% include 'daybook/partials/pack_modal.html' %}
+<script src="{% static 'daybook/js/packs.js' %}" defer></script>
+<script src="{% static 'daybook/js/pack.js' %}" defer></script>
+{% endblock %}

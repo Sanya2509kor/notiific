@@ -84,6 +84,7 @@
   function eventVariant(task) {
     if (task.status === 'done') return 'done';
     if (task.status === 'in_progress') return 'in_progress';
+    if (task.status === 'missed') return 'missed';
     if (task.priority === 'high') return 'high';
     return '';
   }

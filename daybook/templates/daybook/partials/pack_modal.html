@@ -1,0 +1,54 @@
+<dialog class="modal" id="pack-modal" aria-labelledby="pack-modal-title">
+  <form class="modal-card" id="pack-form" novalidate>
+    <header class="modal-head">
+      <div>
+        <p class="eyebrow" id="pack-modal-eyebrow">Новый список дел</p>
+        <h2 id="pack-modal-title">Новая пачка</h2>
+      </div>
+      <button type="button" class="icon-btn icon-btn--bordered" data-pack-modal-close aria-label="Закрыть окно">
+        <svg class="icon"><use href="#i-close"></use></svg>
+      </button>
+    </header>
+
+    <div class="modal-body">
+      <input type="hidden" id="pack-id" value="">
+
+      <div class="field">
+        <label for="pack-name">Название пачки</label>
+        <input type="text" id="pack-name" class="field-input field-input--lg" maxlength="120" placeholder="Например, Утренняя рутина" autocomplete="off" required>
+        <p class="field-error" data-pack-error-for="name" hidden></p>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="pack-recurrence">Повторение</label>
+          <select id="pack-recurrence" class="field-input"></select>
+          <p class="field-error" data-pack-error-for="recurrence" hidden></p>
+        </div>
+        <div class="field">
+          <label for="pack-start-date">Первый день</label>
+          <input type="date" id="pack-start-date" class="field-input" required>
+          <div class="quick-chips" id="pack-date-chips">
+            <button type="button" class="chip chip--sm" data-pack-date-preset="0">Сегодня</button>
+            <button type="button" class="chip chip--sm" data-pack-date-preset="1">Завтра</button>
+          </div>
+          <p class="field-error" data-pack-error-for="start_date" hidden></p>
+        </div>
+      </div>
+
+      <p class="field-hint" id="pack-recurrence-hint" hidden></p>
+      <p class="field-hint" id="pack-edit-note" hidden>Если изменить повторение или первый день, расписание всех заданий пачки пересчитается. Уже выполненные и начатые дела останутся на месте, а будущие запланированные повторения пересоздадутся по новым датам.</p>
+      <p class="form-error" id="pack-form-error" hidden></p>
+    </div>
+
+    <footer class="modal-foot">
+      <button type="button" class="btn btn--danger-ghost" id="pack-delete" hidden>
+        <svg class="icon"><use href="#i-trash"></use></svg> Удалить пачку
+      </button>
+      <div class="modal-foot-right">
+        <button type="button" class="btn btn--ghost" data-pack-modal-close>Отмена</button>
+        <button type="submit" class="btn btn--primary" id="pack-submit">Создать пачку</button>
+      </div>
+    </footer>
+  </form>
+</dialog>
